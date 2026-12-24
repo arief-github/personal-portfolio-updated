@@ -1,10 +1,8 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { clsx } from "clsx";
 import { ChevronRightIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 
@@ -14,7 +12,6 @@ interface ResumeCardProps {
   title: string;
   subtitle?: string;
   href?: string;
-  badges?: readonly string[];
   period: string;
   description?: string;
 }
@@ -25,7 +22,6 @@ export const ResumeCard = React.memo(function ResumeCard({
   title,
   subtitle,
   href,
-  badges,
   period,
   description,
 }: ResumeCardProps) {
@@ -44,37 +40,29 @@ export const ResumeCard = React.memo(function ResumeCard({
       className="block cursor-pointer"
       onClick={handleClick}
     >
-      <Card className="flex">
+      <div className="flex rounded-lg bg-card text-card-foreground">
         <div className="flex-none">
-          <Avatar className="border size-12 m-auto bg-muted-background dark:bg-foreground">
-            <AvatarImage
-              src={logoUrl}
-              alt={altText}
-              className="object-contain"
-            />
-            <AvatarFallback>{altText[0]}</AvatarFallback>
-          </Avatar>
+          <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border dark:bg-foreground">
+            {logoUrl ? (
+              <Image
+                src={logoUrl}
+                alt={altText}
+                width={48}
+                height={48}
+                className="size-full object-contain"
+              />
+            ) : (
+              altText[0]
+            )}
+          </div>
         </div>
         <div className="flex-grow ml-4 items-center flex-col group">
-          <CardHeader>
+          <div className="flex flex-col">
             <div className="flex items-center justify-between gap-x-2 text-base">
               <h3 className="inline-flex items-center justify-center font-semibold leading-none text-xs sm:text-sm">
                 {title}
-                {badges && (
-                  <span className="inline-flex gap-x-1">
-                    {badges.map((badge, index) => (
-                      <Badge
-                        variant="secondary"
-                        className="align-middle text-xs"
-                        key={index}
-                      >
-                        {badge}
-                      </Badge>
-                    ))}
-                  </span>
-                )}
                 <ChevronRightIcon
-                  className={cn(
+                  className={clsx(
                     "size-4 translate-x-0 transform opacity-0 transition-all duration-300 ease-out group-hover:translate-x-1 group-hover:opacity-100",
                     isExpanded ? "rotate-90" : "rotate-0"
                   )}
@@ -85,12 +73,12 @@ export const ResumeCard = React.memo(function ResumeCard({
               </div>
             </div>
             {subtitle && <div className="font-sans text-xs">{subtitle}</div>}
-          </CardHeader>
+          </div>
           {description && (
             // grid-rows 0fr -> 1fr animates to the content's natural height
             // without JS, replacing framer-motion's animated `height: auto`.
             <div
-              className={cn(
+              className={clsx(
                 "grid transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
                 isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
@@ -101,7 +89,7 @@ export const ResumeCard = React.memo(function ResumeCard({
             </div>
           )}
         </div>
-      </Card>
+      </div>
     </Link>
   );
 });

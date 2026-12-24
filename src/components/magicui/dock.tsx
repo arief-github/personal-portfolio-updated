@@ -1,10 +1,9 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { cva, type VariantProps } from "class-variance-authority";
+import { clsx } from "clsx";
 import React, { useCallback, useEffect, useRef } from "react";
 
-export interface DockProps extends VariantProps<typeof dockVariants> {
+export interface DockProps {
   className?: string;
   magnification?: number;
   distance?: number;
@@ -14,10 +13,6 @@ export interface DockProps extends VariantProps<typeof dockVariants> {
 const DEFAULT_MAGNIFICATION = 60;
 const DEFAULT_DISTANCE = 140;
 const BASE_SIZE = 40;
-
-const dockVariants = cva(
-  "mx-auto w-max h-full p-2 flex items-end rounded-full border"
-);
 
 /**
  * Pointer-driven magnification without framer-motion.
@@ -111,7 +106,7 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         {...props}
-        className={cn(dockVariants({ className }))}
+        className={clsx("mx-auto flex h-full w-max rounded-full border", className)}
       >
         {children}
       </div>
@@ -131,7 +126,7 @@ const DockIcon = ({ className, children, ...props }: DockIconProps) => {
     <div
       data-dock-icon=""
       style={{ width: `var(--dock-icon-size, ${BASE_SIZE}px)` }}
-      className={cn(
+      className={clsx(
         "flex aspect-square cursor-pointer items-center justify-center rounded-full transition-[width] duration-150 ease-out motion-reduce:transition-none",
         className
       )}
@@ -144,4 +139,4 @@ const DockIcon = ({ className, children, ...props }: DockIconProps) => {
 
 DockIcon.displayName = "DockIcon";
 
-export { Dock, DockIcon, dockVariants };
+export { Dock, DockIcon };

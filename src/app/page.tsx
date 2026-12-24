@@ -4,17 +4,9 @@ import { ProjectCard } from "@/components/project-card";
 import { ResumeCard } from "@/components/resume-card";
 import { Badge } from "@/components/ui/badge";
 import { getPortfolio } from "@/data/portfolio";
+import { CertificationsSection } from "@/components/certifications-section";
 import { MasonryGallery } from "@/components/masonry-gallery";
-import dynamic from "next/dynamic";
 import Image from "next/image";
-
-// Below the fold and interactive (pagination state), so it is split out of the
-// initial page bundle.
-const CertificationsSection = dynamic(() =>
-  import("@/components/certifications-section").then(
-    (mod) => mod.CertificationsSection
-  )
-);
 
 const BLUR_FADE_DELAY = 0.04;
 
@@ -29,26 +21,28 @@ export default async function Page() {
           <div className="gap-2 flex justify-between">
             <div className="flex-col flex flex-1 space-y-1.5">
               <BlurFadeText
+                as="h1"
                 delay={BLUR_FADE_DELAY}
                 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none"
                 yOffset={8}
                 text={`Hi, I'm ${profile.name.split(" ")[0]} 👋`}
               />
               <BlurFadeText
+                as="p"
                 className="max-w-[600px] md:text-xl"
                 delay={BLUR_FADE_DELAY}
                 text={profile.description}
               />
             </div>
-            <BlurFade delay={BLUR_FADE_DELAY}>
-              {/* The only priority image on the page: it is above the fold and
-                  the sole LCP image candidate. */}
+            <BlurFade delay={BLUR_FADE_DELAY} keepVisible>
+              {/* Above the fold, but smaller than the first gallery photo, which
+                  is the LCP element and gets the preload instead. */}
               <Image
                 src={profile.avatar}
                 alt={profile.name}
                 width={112}
                 height={112}
-                priority
+                loading="eager"
                 className="size-28 rounded-full border object-cover"
               />
             </BlurFade>
@@ -65,7 +59,7 @@ export default async function Page() {
           </p>
         </BlurFade>
         <div className="mt-6">
-          <BlurFade delay={BLUR_FADE_DELAY * 5}>
+          <BlurFade delay={BLUR_FADE_DELAY * 5} keepVisible>
             <MasonryGallery items={gallery} />
           </BlurFade>
         </div>

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 
 interface BlurFadeTextProps {
   text: string;
+  as?: "h1" | "p" | "span";
   className?: string;
   duration?: number;
   characterDelay?: number;
@@ -32,6 +33,7 @@ const fadeVars = (
  */
 const BlurFadeText = ({
   text,
+  as: Tag = "span",
   className,
   duration = 0.4,
   characterDelay = 0.03,
@@ -60,12 +62,12 @@ const BlurFadeText = ({
 
   return (
     <div className="flex">
-      <span
-        className={cn("blur-fade inline-block", className)}
+      <Tag
+        className={cn("blur-fade blur-fade-visible inline-block", className)}
         style={fadeVars(delay, duration, yOffset)}
       >
         {text}
-      </span>
+      </Tag>
     </div>
   );
 };

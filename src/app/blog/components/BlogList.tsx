@@ -119,6 +119,7 @@ export default function BlogList({ posts }: BlogListProps) {
         <div>
           <h2 className="font-medium text-lg mb-3 tracking-tight">Search</h2>
           <input
+            aria-label="Search articles or tags"
             type="text"
             placeholder="Search articles or tags..."
             className="w-full px-3 py-2 border rounded-md bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-zinc-800 focus:border-zinc-800 dark:focus:ring-zinc-200 dark:focus:border-zinc-200 text-foreground"
@@ -130,6 +131,7 @@ export default function BlogList({ posts }: BlogListProps) {
         <div>
           <h2 className="font-medium text-lg mb-3 tracking-tight">Sort By</h2>
           <select
+            aria-label="Sort articles"
             className="w-full px-3 py-2 border rounded-md bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-zinc-800 focus:border-zinc-800 dark:focus:ring-zinc-200 dark:focus:border-zinc-200 appearance-none text-foreground"
             value={sortBy}
             onChange={(e) =>

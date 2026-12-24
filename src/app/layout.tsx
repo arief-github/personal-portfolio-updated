@@ -1,6 +1,5 @@
 import Navbar from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { getPortfolio } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
@@ -66,10 +65,8 @@ export default function RootLayout({
         )}
       >
         <ThemeProvider attribute="class" defaultTheme="light">
-          <TooltipProvider delayDuration={0}>
-            {children}
-            <Navbar />
-          </TooltipProvider>
+          {children}
+          <Navbar />
         </ThemeProvider>
       </body>
     </html>
