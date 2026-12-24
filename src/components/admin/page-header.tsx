@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const STATUS: Record<string, string> = {
-  saved: "Tersimpan. Perubahan tampil di web dalam sekitar 10 sampai 15 menit.",
+  saved: "Tersimpan. Perubahan sedang diterbitkan dan biasanya tampil di web dalam 1 sampai 2 menit. Prosesnya bisa dilihat di Ringkasan.",
   unchanged: "Tidak ada yang berubah, jadi tidak ada yang disimpan.",
 };
 
