@@ -8,6 +8,9 @@ const portfolioContentUrl = new URL(
 const nextConfig = {
   reactStrictMode: true,
   experimental: {
+    // Photos sent from the admin forms. The client shrinks them first, and
+    // Vercel refuses larger requests anyway.
+    serverActions: { bodySizeLimit: "4mb" },
     // Preview images are drawn on request, and Next.js does not detect on its
     // own that this route reads the local posts.
     outputFileTracingIncludes: {

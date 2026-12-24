@@ -6,11 +6,26 @@ Web portfolio dan blog dengan Next.js 14, shadcn/ui, dan Magic UI. Berawal dari 
 
 | Konten | Sumber | Cara mengubah |
 | --- | --- | --- |
-| Portfolio | Vault Obsidian di [`portfolio-content/content`](./portfolio-content) | Edit catatan lalu push ke `main`. GitHub Actions menerbitkan halaman Quartz dan `portfolio.json`. |
+| Portfolio | Vault Obsidian di [`portfolio-content/content`](./portfolio-content) | Pakai [halaman admin](#halaman-admin), atau edit catatan lalu push ke `main`. GitHub Actions menerbitkan halaman Quartz dan `portfolio.json`. |
 | Blog | Situs Quartz [programming-wiki-site](https://arief-github.github.io/programming-wiki-site/) | Terbitkan catatan di wiki. Tidak ada yang perlu diubah di repo ini. |
 | Artikel lama | `content/*.mdx` | Tersembunyi otomatis setelah catatan berjudul sama terbit di wiki. |
 
 Web memeriksa konten baru paling sering setiap 10 menit (ISR), jadi hosting harus menjalankan server Next.js, misalnya Vercel. Static export tidak didukung.
+
+# Halaman admin
+
+`/admin` mengubah vault lewat formulir. Setiap simpan menjadi satu commit ke `main` atas nama akun yang login. Hanya akun `arief-github` yang bisa masuk (diatur di `src/admin/config.ts`), dan blog tidak diatur di sini.
+
+Bila catatan yang sama juga diedit di Obsidian, jalankan `git pull` dulu. Admin menolak menyimpan bila catatannya sudah berubah sejak formulir dibuka.
+
+Setup sekali saja:
+
+1. Buka [formulir GitHub App yang sudah terisi](https://github.com/settings/apps/new?name=arief-portfolio-admin&url=https://personal-portfolio-updated-five.vercel.app&callback_urls[]=https://personal-portfolio-updated-five.vercel.app/admin/callback&public=false&webhook_active=false&contents=write&actions=read), lalu pilih **Create GitHub App**. Izinnya hanya Contents (tulis) dan Actions (baca).
+2. Di halaman aplikasi itu, salin **Client ID** dan buat **client secret**.
+3. Buka **Install App** dan pasang hanya di repo ini.
+4. Di Vercel → Settings → Environment Variables, isi untuk **Production**: `GITHUB_APP_CLIENT_ID` dan `GITHUB_APP_CLIENT_SECRET`. Deploy ulang supaya terbaca.
+
+Jangan pernah menulis client secret di repo ini. Bila bocor, buat yang baru di GitHub, hapus yang lama, dan ganti isinya di Vercel. Semua sesi admin langsung berakhir. Bila domain berganti, ubah juga Callback URL aplikasi.
 
 # Menjalankan di lokal
 
@@ -23,6 +38,7 @@ Variabel opsional:
 
 - `PORTFOLIO_CONTENT_URL`: alamat situs Quartz portfolio.
 - `WIKI_URL`: alamat situs Quartz untuk blog.
+- `GITHUB_APP_CLIENT_ID` dan `GITHUB_APP_CLIENT_SECRET`: login halaman admin.
 
 `src/data/portfolio.snapshot.json` dipakai hanya bila `portfolio.json` belum pernah terbit. Perbarui dengan `pnpm content:snapshot`.
 
