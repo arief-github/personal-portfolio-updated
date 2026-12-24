@@ -82,3 +82,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # Tanpa langkah ini web tetap terbarui, tetapi bisa 10 menit lebih lambat.
+      # GitHub menandatangani token yang membuktikan workflow ini, jadi tidak ada secret.
+      - name: Perbarui web portfolio
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://personal-portfolio-updated-five.vercel.app' }}
+        run: |
+          refresh() {
+            token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=portfolio-revalidate" | jq -r .value) &&
+              curl -sSf --retry 3 --max-time 30 -X POST -H "Authorization: Bearer $token" "$SITE_URL/api/revalidate"
+          }
+          refresh || echo "::warning::Web belum bisa diperbarui langsung. Konten baru tampil dalam sekitar 10 menit."

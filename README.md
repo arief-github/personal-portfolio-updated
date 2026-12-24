@@ -10,7 +10,9 @@ Web portfolio dan blog dengan Next.js 14, shadcn/ui, dan Magic UI. Berawal dari 
 | Blog | Situs Quartz [programming-wiki-site](https://arief-github.github.io/programming-wiki-site/) | Terbitkan catatan di wiki. Tidak ada yang perlu diubah di repo ini. |
 | Artikel lama | `content/*.mdx` | Tersembunyi otomatis setelah catatan berjudul sama terbit di wiki. |
 
-Web memeriksa konten baru paling sering setiap 10 menit (ISR), jadi hosting harus menjalankan server Next.js, misalnya Vercel. Static export tidak didukung.
+Setelah konten portfolio terbit, workflow meminta web memperbarui halamannya lewat `/api/revalidate`. Bila itu gagal, dan untuk blog, web memeriksa sendiri setiap 10 menit (ISR), jadi hosting harus menjalankan server Next.js, misalnya Vercel. Static export tidak didukung.
+
+Commit yang hanya mengubah `portfolio-content/` tidak memicu build Vercel (`vercel.json`). Untuk memaksa build, pilih Redeploy dan hilangkan centang **Use project's Ignore Build Step**. Bila domain berganti, isi repository variable `SITE_URL`.
 
 # Halaman admin
 

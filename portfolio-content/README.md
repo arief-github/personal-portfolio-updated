@@ -3,7 +3,7 @@
 Konten web portfolio dalam bentuk vault Obsidian. Setiap push ke `main` yang mengubah folder ini menjalankan GitHub Actions yang menerbitkan dua hal ke GitHub Pages:
 
 1. Halaman statis Quartz.
-2. `static/portfolio.json`, yang dibaca web portfolio Next.js. Web mengambil versi baru paling lambat sekitar 10 menit setelah deploy.
+2. `static/portfolio.json`, yang dibaca web portfolio Next.js. Workflow lalu meminta web mengambil versi baru. Bila permintaan itu gagal, web mengambilnya sendiri dalam sekitar 10 menit.
 
 ## Mengedit konten
 

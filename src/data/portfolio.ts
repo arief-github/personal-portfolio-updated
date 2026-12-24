@@ -12,7 +12,13 @@ export const PORTFOLIO_CONTENT_URL = (
   "https://arief-github.github.io/personal-portfolio-updated"
 ).replace(/\/$/, "");
 
-/** How long a page may serve old content before Next.js checks for new content. */
+/** Pages with portfolio content. The content workflow refreshes them after publishing. */
+export const PORTFOLIO_TAG = "portfolio";
+
+/**
+ * How long a page may serve old content before Next.js checks for new content,
+ * in case the workflow could not refresh it.
+ */
 const REVALIDATE_SECONDS = 600;
 
 export interface Profile {
@@ -115,7 +121,9 @@ function withRemoteAssets(portfolio: Portfolio): Portfolio {
 
 export const getPortfolio = cache(async (): Promise<Portfolio> => {
   const url = `${PORTFOLIO_CONTENT_URL}/static/portfolio.json`;
-  const response = await fetchWithRetry(url, { next: { revalidate: REVALIDATE_SECONDS } });
+  const response = await fetchWithRetry(url, {
+    next: { revalidate: REVALIDATE_SECONDS, tags: [PORTFOLIO_TAG] },
+  });
 
   // The content site has not been published yet. The snapshot uses the copies
   // of the same images in this repository's `public` folder.
