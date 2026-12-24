@@ -55,6 +55,14 @@ Variabel opsional:
 - `WIKI_URL`: alamat situs Quartz untuk blog.
 - `GITHUB_APP_CLIENT_ID` dan `GITHUB_APP_CLIENT_SECRET`: login halaman admin.
 
+Supaya login admin jalan di lokal:
+
+1. Di pengaturan GitHub App, tambahkan callback URL kedua, `http://localhost:3000/admin/callback`. Yang pertama harus tetap alamat produksi.
+2. Buat client secret baru khusus lokal, lalu isi kedua variabel di atas dalam `.env.local` (tidak ikut ter-commit) dan jalankan ulang `pnpm dev`.
+3. Buka lewat `http://localhost:3000`, bukan `127.0.0.1` atau alamat IP.
+
+Simpan dari admin lokal tetap membuat commit sungguhan di `main`.
+
 `src/data/portfolio.snapshot.json` dipakai hanya bila `portfolio.json` belum pernah terbit. Perbarui dengan `pnpm content:snapshot`.
 
 # License

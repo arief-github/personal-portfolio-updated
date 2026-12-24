@@ -1,13 +1,16 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_LOGIN } from "@/admin/config";
 import { cookieOptions, githubApp } from "@/admin/session";
 
 export const dynamic = "force-dynamic";
 
-/** Sends the user to GitHub. GitHub returns to the app's callback URL, /admin/callback. */
-export function GET() {
+/**
+ * Sends the user to GitHub. GitHub returns to the app's first callback URL, the
+ * public site, unless the login starts on localhost.
+ */
+export function GET(request: NextRequest) {
   const app = githubApp();
   if (!app) return new NextResponse(null, { status: 302, headers: { Location: "/admin/login" } });
 
@@ -25,5 +28,10 @@ export function GET() {
     login: ADMIN_LOGIN,
     allow_signup: "false",
   }).toString();
+  // Not from `nextUrl`, which can hold the server's own address instead.
+  const host = request.headers.get("host") ?? "";
+  if (/^localhost(:\d+)?$/.test(host)) {
+    url.searchParams.set("redirect_uri", `http://${host}/admin/callback`);
+  }
   return NextResponse.redirect(url);
 }
