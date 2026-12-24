@@ -249,3 +249,17 @@ pre.mermaid {
 pre.mermaid svg {
   margin: 0 auto;
 }
+
+/* Admin: page load indicator. Slows down near the end, as the real end is unknown. */
+@keyframes progress-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(-8%);
+  }
+}
+
+.progress-bar {
+  animation: progress-bar 4s cubic-bezier(0.1, 0.8, 0.2, 1) both;
+}

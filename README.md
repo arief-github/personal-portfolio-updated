@@ -39,7 +39,7 @@ Jangan pernah menulis client secret di repo ini. Bila bocor, buat yang baru di G
 Aturan di Vercel dibuat sekali saja, di Firewall → Configure → New Rule:
 
 1. **If:** Request Path, Starts with, `/admin`. Tambahkan dengan **OR**: Request Path, Equals, `/api/revalidate`.
-2. **Then:** Rate Limit, Fixed Window, 60 detik, 60 permintaan, dengan kunci IP, lalu Too Many Requests (429).
+2. **Then:** Rate Limit, Fixed Window, 60 detik, 120 permintaan, dengan kunci IP, lalu Too Many Requests (429).
 3. Pilih Save Rule, Review Changes, lalu Publish.
 
 # Menjalankan di lokal
@@ -54,6 +54,14 @@ Variabel opsional:
 - `PORTFOLIO_CONTENT_URL`: alamat situs Quartz portfolio.
 - `WIKI_URL`: alamat situs Quartz untuk blog.
 - `GITHUB_APP_CLIENT_ID` dan `GITHUB_APP_CLIENT_SECRET`: login halaman admin.
+
+Supaya login admin jalan di lokal:
+
+1. Di pengaturan GitHub App, tambahkan callback URL kedua, `http://localhost:3000/admin/callback`. Yang pertama harus tetap alamat produksi.
+2. Buat client secret baru khusus lokal, lalu isi kedua variabel di atas dalam `.env.local` (tidak ikut ter-commit) dan jalankan ulang `pnpm dev`.
+3. Buka lewat `http://localhost:3000`, bukan `127.0.0.1` atau alamat IP.
+
+Simpan dari admin lokal tetap membuat commit sungguhan di `main`.
 
 `src/data/portfolio.snapshot.json` dipakai hanya bila `portfolio.json` belum pernah terbit. Perbarui dengan `pnpm content:snapshot`.
 

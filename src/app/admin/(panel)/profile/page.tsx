@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { PROFILE_BODY, PROFILE_FIELDS, PROFILE_PATH } from "@/admin/collections";
-import { formValues, imageBaseUrl, listImages, openVault, readNote } from "@/admin/vault";
+import { formValues, listImages, openVault, readNote } from "@/admin/vault";
 import { ProfileForm } from "@/components/admin/forms";
-import { PageHeader } from "@/components/admin/page-header";
+import { AdminPage } from "@/components/admin/admin-page";
 
 export default async function ProfilePage() {
   const { token, vault } = await openVault();
@@ -10,8 +10,7 @@ export default async function ProfilePage() {
   if (!note) notFound();
 
   return (
-    <>
-      <PageHeader title="Profil" />
+    <AdminPage title="Profil">
       <ProfileForm
         key={note.sha}
         sha={note.sha}
@@ -19,9 +18,8 @@ export default async function ProfilePage() {
         body={PROFILE_BODY}
         values={formValues(PROFILE_FIELDS, note)}
         images={listImages(vault)}
-        imageBaseUrl={imageBaseUrl(vault)}
         backHref="/admin"
       />
-    </>
+    </AdminPage>
   );
 }

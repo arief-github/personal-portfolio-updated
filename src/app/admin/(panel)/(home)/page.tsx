@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { COLLECTIONS, GALLERY_PATH, PROFILE_PATH } from "@/admin/collections";
 import { latestPublishRun, type PublishRun } from "@/admin/github";
 import { inCollection, openVault } from "@/admin/vault";
-import { PageHeader } from "@/components/admin/page-header";
+import { AdminPage } from "@/components/admin/admin-page";
 
 function describe(run: PublishRun) {
   if (run.status !== "completed") return "Sedang diterbitkan.";
@@ -16,9 +17,21 @@ function describe(run: PublishRun) {
     : `Gagal pada ${time} WIB. Web masih menampilkan versi sebelumnya.`;
 }
 
-export default async function DashboardPage({ searchParams }: { searchParams: { status?: string } }) {
-  const { token, vault } = await openVault();
+async function PublishStatus({ token }: { token: string }) {
   const run = await latestPublishRun(token);
+  if (!run) return null;
+  return (
+    <p className="text-sm duration-300 animate-in fade-in motion-reduce:animate-none">
+      <span className="font-medium">Penerbitan terakhir:</span> {describe(run)}{" "}
+      <a href={run.html_url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+        Lihat proses
+      </a>
+    </p>
+  );
+}
+
+export default async function DashboardPage() {
+  const { token, vault } = await openVault();
   const paths = Array.from(vault.files.keys());
 
   const sections = [
@@ -34,22 +47,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   ];
 
   return (
-    <>
-      <PageHeader title="Ringkasan" status={searchParams.status} />
-      {run && (
-        <p className="mb-6 text-sm">
-          <span className="font-medium">Penerbitan terakhir:</span> {describe(run)}{" "}
-          <a href={run.html_url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-            Lihat proses
-          </a>
-        </p>
-      )}
+    <AdminPage title="Ringkasan">
+      <div className="mb-6 min-h-5">
+        {/* Comes from another, slower part of GitHub, so the page does not wait for it. */}
+        <Suspense>
+          <PublishStatus token={token} />
+        </Suspense>
+      </div>
       <ul className="grid gap-3 sm:grid-cols-2">
         {sections.map(({ href, label, detail }) => (
           <li key={href}>
             <Link
               href={href}
-              prefetch={false}
               className="block rounded-lg border p-4 transition-colors hover:bg-accent"
             >
               <span className="block font-medium">{label}</span>
@@ -58,6 +67,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
           </li>
         ))}
       </ul>
-    </>
+    </AdminPage>
   );
 }

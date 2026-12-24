@@ -1,27 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { VaultImage } from "@/admin/collections";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { shrinkImage } from "./shrink-image";
+import { Spinner } from "./spinner";
 import { errorClass } from "./styles";
+import { Thumbnail } from "./thumbnail";
 
 interface Props {
   name: string;
   label: string;
   defaultValue: string;
-  /** Vault paths that can be picked. */
-  images: string[];
-  baseUrl: string;
+  /** Vault images that can be picked. */
+  images: VaultImage[];
   error?: string;
   onFile: (file: File | null) => void;
 }
 
-export function ImageField({ name, label, defaultValue, images, baseUrl, error, onFile }: Props) {
+export function ImageField({ name, label, defaultValue, images, error, onFile }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState(defaultValue);
   const [preview, setPreview] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [reading, setReading] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
 
   useEffect(() => {
@@ -38,6 +41,7 @@ export function ImageField({ name, label, defaultValue, images, baseUrl, error, 
 
   async function upload(source: File | undefined) {
     if (!source) return;
+    setReading(true);
     try {
       const { file } = await shrinkImage(source);
       choose("");
@@ -45,10 +49,14 @@ export function ImageField({ name, label, defaultValue, images, baseUrl, error, 
       onFile(file);
     } catch {
       setUnreadable(true);
+    } finally {
+      setReading(false);
     }
   }
 
-  const shown = preview ?? (path && (/^https?:/.test(path) ? path : baseUrl + encodeURI(path)));
+  // A path that is neither in the vault nor an address has nothing to show.
+  const shown =
+    preview ?? images.find((image) => image.path === path)?.url ?? (/^https?:/.test(path) ? path : "");
   const message = unreadable ? "Gambar tidak terbaca. Gunakan JPG, PNG, atau WebP." : error;
 
   return (
@@ -68,16 +76,23 @@ export function ImageField({ name, label, defaultValue, images, baseUrl, error, 
       />
       <div className="flex items-center gap-3">
         <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted text-xs text-muted-foreground">
-          {shown ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a preview, not a page image
-            <img src={shown} alt="" className="size-full object-contain" />
+          {reading ? (
+            <Spinner />
+          ) : shown ? (
+            <Thumbnail src={shown} size={80} className="size-full object-contain" />
           ) : (
             "Kosong"
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => input.current?.click()}>
-            Unggah
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={reading}
+            onClick={() => input.current?.click()}
+          >
+            {reading ? "Memproses..." : "Unggah"}
           </Button>
           <Button
             type="button"
@@ -88,7 +103,7 @@ export function ImageField({ name, label, defaultValue, images, baseUrl, error, 
           >
             Pilih yang ada
           </Button>
-          {shown && (
+          {(shown || path) && (
             <Button type="button" variant="ghost" size="sm" onClick={() => choose("")}>
               Kosongkan
             </Button>
@@ -96,21 +111,20 @@ export function ImageField({ name, label, defaultValue, images, baseUrl, error, 
         </div>
       </div>
       {picking && (
-        <ul className="grid max-h-64 grid-cols-4 gap-2 overflow-y-auto rounded-md border p-2 sm:grid-cols-6">
+        <ul className="grid max-h-64 grid-cols-4 gap-2 overflow-y-auto rounded-md border p-2 duration-200 animate-in fade-in slide-in-from-top-1 motion-reduce:animate-none sm:grid-cols-6">
           {images.map((image) => (
-            <li key={image}>
+            <li key={image.path}>
               <button
                 type="button"
-                title={image}
-                aria-label={image.replace(/^assets\//, "")}
-                onClick={() => choose(image)}
+                title={image.path}
+                aria-label={image.path.replace(/^assets\//, "")}
+                onClick={() => choose(image.path)}
                 className={cn(
                   "aspect-square w-full overflow-hidden rounded border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  image === path && "ring-2 ring-ring"
+                  image.path === path && "ring-2 ring-ring"
                 )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={baseUrl + encodeURI(image)} alt="" loading="lazy" className="size-full object-contain" />
+                <Thumbnail src={image.url} size={96} className="size-full object-contain" />
               </button>
             </li>
           ))}

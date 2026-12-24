@@ -40,6 +40,12 @@ const nextConfig = {
         port: portfolioContentUrl.port,
         pathname: `${portfolioContentUrl.pathname.replace(/\/$/, "")}/assets/**`,
       },
+      // Previews in the admin pages, which also show images not published yet.
+      {
+        protocol: "https",
+        hostname: "raw.githubusercontent.com",
+        pathname: "/arief-github/personal-portfolio-updated/**",
+      },
     ],
     // Serve modern formats from the existing PNG/JPG sources — the optimizer
     // re-encodes on demand, so no asset conversion is needed in the repo.
