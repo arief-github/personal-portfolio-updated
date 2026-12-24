@@ -1,15 +1,15 @@
 ---
 type: "project"
-title: "llm.report"
+title: "CMS MotorkuX ID"
 order: 3
-dates: "April 2023 - September 2023"
-technologies: ["Next.js", "Typescript", "PostgreSQL", "Prisma", "TailwindCSS", "Shadcn UI", "Magic UI", "Stripe", "Cloudflare Workers"]
+dates: "Aug 2025 - Present"
+technologies: ["Next.js", "Typescript", "TailwindCSS"]
 website: "https://llm.report"
 source: "https://github.com/dillionverma/llm.report"
-image: ""
+image: "assets/uploads/cms-motorkux-id-a7ce8428.webp"
 video: "https://cdn.llm.report/openai-demo.mp4"
 poster: ""
 publish: true
 ---
 
-Developed an open-source logging and analytics platform for OpenAI: Log your ChatGPT API requests, analyze costs, and improve your prompts.
+Developed a Content Management System for Maintaining Storefront Motorkux ID CMS.
