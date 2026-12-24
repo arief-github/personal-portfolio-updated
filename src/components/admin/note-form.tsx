@@ -1,0 +1,176 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { ActionResult, Field, FormValues } from "@/admin/collections";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ImageField } from "./image-field";
+import { errorClass, hintClass, inputClass } from "./styles";
+import { useSave } from "./use-save";
+
+interface Props {
+  fields: Field[];
+  body: { label: string; hint?: string };
+  values: FormValues;
+  images: string[];
+  imageBaseUrl: string;
+  /** Left out for notes that are always published. */
+  published?: boolean;
+  backHref: string;
+  onSave: (form: FormData) => Promise<ActionResult>;
+  onDelete?: () => Promise<ActionResult>;
+}
+
+/** Form for one note. Pages render the wrappers in `forms.tsx`, which know the action. */
+export function NoteForm({
+  fields,
+  body,
+  values,
+  images,
+  imageBaseUrl,
+  published,
+  backHref,
+  onSave,
+  onDelete,
+}: Props) {
+  const form = useRef<HTMLFormElement>(null);
+  const files = useRef(new Map<string, File>());
+  const [confirming, setConfirming] = useState(false);
+  const { save, pending, problem } = useSave();
+  const errors = problem?.fields ?? {};
+
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [problem]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    files.current.forEach((file, name) => data.set(`${name}__file`, file));
+    save(() => onSave(data), Array.from(files.current.values()));
+  }
+
+  function describe(name: string, hint?: string) {
+    const ids = [errors[name] && `${name}-error`, hint && `${name}-hint`].filter(Boolean);
+    return {
+      id: name,
+      name,
+      "aria-invalid": errors[name] ? true : undefined,
+      "aria-describedby": ids.join(" ") || undefined,
+    };
+  }
+
+  function notes(name: string, hint?: string) {
+    return (
+      <>
+        {errors[name] && (
+          <p id={`${name}-error`} className={errorClass}>
+            {errors[name]}
+          </p>
+        )}
+        {hint && (
+          <p id={`${name}-hint`} className={hintClass}>
+            {hint}
+          </p>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <form ref={form} onSubmit={submit} noValidate className="space-y-5">
+      {fields.map((field) =>
+        field.type === "image" ? (
+          <ImageField
+            key={field.name}
+            name={field.name}
+            label={field.label}
+            defaultValue={values[field.name] ?? ""}
+            images={images}
+            baseUrl={imageBaseUrl}
+            error={errors[field.name]}
+            onFile={(file) => {
+              if (file) files.current.set(field.name, file);
+              else files.current.delete(field.name);
+            }}
+          />
+        ) : (
+          <div key={field.name} className="space-y-1.5">
+            <label htmlFor={field.name} className="text-sm font-medium">
+              {field.label}
+              {field.required && <span className="font-normal text-muted-foreground"> (wajib)</span>}
+            </label>
+            <input
+              {...describe(field.name, field.hint)}
+              type={field.type === "url" ? "url" : "text"}
+              required={field.required}
+              defaultValue={values[field.name]}
+              placeholder={field.type === "url" ? "https://" : field.placeholder}
+              autoComplete="off"
+              className={inputClass}
+            />
+            {notes(field.name, field.hint)}
+          </div>
+        )
+      )}
+
+      <div className="space-y-1.5">
+        <label htmlFor="body" className="text-sm font-medium">
+          {body.label}
+        </label>
+        <textarea
+          {...describe("body", body.hint)}
+          rows={8}
+          defaultValue={values.body}
+          className={inputClass}
+        />
+        {notes("body", body.hint)}
+      </div>
+
+      {published !== undefined && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="publish" defaultChecked={published} className="size-4" />
+          Tampilkan di web
+        </label>
+      )}
+
+      {problem && (
+        <p role="alert" className={errorClass}>
+          {problem.error}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 border-t pt-5">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Memproses..." : "Simpan"}
+        </Button>
+        <Link href={backHref} className={buttonVariants({ variant: "ghost" })}>
+          Batal
+        </Link>
+        {onDelete && (
+          <div className="ml-auto flex items-center gap-2">
+            {confirming ? (
+              <>
+                <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
+                  Jangan hapus
+                </Button>
+                <Button
+                  type="button"
+                  disabled={pending}
+                  className="bg-red-700 text-white hover:bg-red-800"
+                  onClick={() => save(onDelete)}
+                >
+                  Ya, hapus
+                </Button>
+              </>
+            ) : (
+              <Button type="button" variant="outline" onClick={() => setConfirming(true)}>
+                Hapus
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </form>
+  );
+}

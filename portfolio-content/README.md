@@ -7,7 +7,7 @@ Konten web portfolio dalam bentuk vault Obsidian. Setiap push ke `main` yang men
 
 ## Mengedit konten
 
-Buka folder `portfolio-content/content/` sebagai vault di Obsidian.
+Pakai halaman `/admin` di web portfolio, atau buka folder `portfolio-content/content/` sebagai vault di Obsidian.
 
 | Catatan | Isi |
 | --- | --- |
