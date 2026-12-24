@@ -3,27 +3,24 @@ import { findCollection } from "@/admin/collections";
 import { textOf } from "@/admin/notes";
 import { isPublished, noteUrl, openVault, readCollection, titleOf } from "@/admin/vault";
 import { NoteList } from "@/components/admin/note-list";
-import { PageHeader } from "@/components/admin/page-header";
+import { AdminPage } from "@/components/admin/admin-page";
 import { buttonVariants } from "@/components/ui/button";
 import { notFound } from "next/navigation";
 
-interface Props {
-  params: { collection: string };
-  searchParams: { status?: string };
-}
-
-export default async function CollectionPage({ params, searchParams }: Props) {
+export default async function CollectionPage({ params }: { params: { collection: string } }) {
   const collection = findCollection(params.collection) ?? notFound();
   const { token, vault } = await openVault();
   const { notes, broken } = await readCollection(token, vault, collection);
 
   return (
-    <>
-      <PageHeader title={collection.label} status={searchParams.status}>
+    <AdminPage
+      title={collection.label}
+      action={
         <Link href={`/admin/${params.collection}/new`} className={buttonVariants()}>
           Tambah
         </Link>
-      </PageHeader>
+      }
+    >
       {broken.length > 0 && (
         <div role="alert" className="mb-4 rounded-md border px-3 py-2 text-sm">
           Property catatan ini tidak terbaca dan menggagalkan penerbitan. Perbaiki di Obsidian atau GitHub:
@@ -42,7 +39,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
         <p className="text-sm text-muted-foreground">Belum ada {collection.singular}.</p>
       ) : (
         <NoteList
-          key={vault.commit}
+          // A new order or other notes start the list afresh.
+          key={notes.map(({ sha }) => sha).join()}
           collection={params.collection}
           items={notes.map((note) => ({
             path: note.path,
@@ -52,6 +50,6 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           }))}
         />
       )}
-    </>
+    </AdminPage>
   );
 }

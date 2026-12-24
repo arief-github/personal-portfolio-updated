@@ -39,7 +39,7 @@ Jangan pernah menulis client secret di repo ini. Bila bocor, buat yang baru di G
 Aturan di Vercel dibuat sekali saja, di Firewall → Configure → New Rule:
 
 1. **If:** Request Path, Starts with, `/admin`. Tambahkan dengan **OR**: Request Path, Equals, `/api/revalidate`.
-2. **Then:** Rate Limit, Fixed Window, 60 detik, 60 permintaan, dengan kunci IP, lalu Too Many Requests (429).
+2. **Then:** Rate Limit, Fixed Window, 60 detik, 120 permintaan, dengan kunci IP, lalu Too Many Requests (429).
 3. Pilih Save Rule, Review Changes, lalu Publish.
 
 # Menjalankan di lokal

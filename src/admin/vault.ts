@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import type { Collection, Field, FormValues } from "./collections";
+import type { Collection, Field, FormValues, VaultImage } from "./collections";
 import { BRANCH, REPO, VAULT } from "./config";
 import { GitHubError, readText, readTree, type VaultTree } from "./github";
 import { parseNote, textOf, type Note } from "./notes";
@@ -58,15 +58,20 @@ export function formValues(fields: Field[], note: Note): FormValues {
   return { ...Object.fromEntries(values), body: note.body };
 }
 
+const RAW_URL = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${VAULT}`;
 export const IMAGE_PATTERN = /^assets\/.+\.(avif|gif|jpe?g|png|svg|webp)$/i;
 
-export function listImages(vault: VaultTree) {
-  return Array.from(vault.files.keys()).filter((path) => IMAGE_PATTERN.test(path)).sort();
+export function listImages(vault: VaultTree): VaultImage[] {
+  return Array.from(vault.files.keys())
+    .filter((path) => IMAGE_PATTERN.test(path))
+    .sort()
+    .map((path) => toImage(vault, path));
 }
 
-/** Images straight from the commit, so a new one shows before the vault is published. */
-export function imageBaseUrl(vault: VaultTree) {
-  return `https://raw.githubusercontent.com/${REPO}/${vault.commit}/${VAULT}/`;
+function toImage(vault: VaultTree, path: string): VaultImage {
+  // The sha gives a replaced image a new address, so its old preview is not reused.
+  const version = vault.files.get(path)?.slice(0, 12);
+  return { path, url: `${RAW_URL}/${encodeURI(path)}?v=${version}` };
 }
 
 export function noteUrl(path: string) {

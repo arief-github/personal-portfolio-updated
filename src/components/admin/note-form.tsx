@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { ActionResult, Field, FormValues, Proof } from "@/admin/collections";
+import type { ActionResult, Field, FormValues, Proof, VaultImage } from "@/admin/collections";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CsrfButton } from "./csrf";
 import { Honeypot } from "./honeypot";
@@ -14,8 +14,7 @@ interface Props {
   fields: Field[];
   body: { label: string; hint?: string };
   values: FormValues;
-  images: string[];
-  imageBaseUrl: string;
+  images: VaultImage[];
   /** Left out for notes that are always published. */
   published?: boolean;
   backHref: string;
@@ -29,7 +28,6 @@ export function NoteForm({
   body,
   values,
   images,
-  imageBaseUrl,
   published,
   backHref,
   onSave,
@@ -38,6 +36,7 @@ export function NoteForm({
   const form = useRef<HTMLFormElement>(null);
   const files = useRef(new Map<string, File>());
   const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { save, pending, problem, trap } = useSave();
   const errors = problem?.fields ?? {};
 
@@ -51,6 +50,7 @@ export function NoteForm({
     files.current.forEach((file, name) => data.set(`${name}__file`, file));
     // Also set when the form is sent with the Enter key.
     const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    setDeleting(false);
     save(button, (proof) => onSave(proof, data), Array.from(files.current.values()));
   }
 
@@ -92,7 +92,6 @@ export function NoteForm({
             label={field.label}
             defaultValue={values[field.name] ?? ""}
             images={images}
-            baseUrl={imageBaseUrl}
             error={errors[field.name]}
             onFile={(file) => {
               if (file) files.current.set(field.name, file);
@@ -139,15 +138,11 @@ export function NoteForm({
         </label>
       )}
 
-      {problem && (
-        <p role="alert" className={errorClass}>
-          {problem.error}
-        </p>
-      )}
+      {problem && <p className={errorClass}>{problem.error}</p>}
 
       <div className="flex flex-wrap items-center gap-2 border-t pt-5">
-        <CsrfButton type="submit" disabled={pending}>
-          {pending ? "Memproses..." : "Simpan"}
+        <CsrfButton type="submit" disabled={pending} pending={pending && !deleting}>
+          {pending && !deleting ? "Menyimpan..." : "Simpan"}
         </CsrfButton>
         <Link href={backHref} className={buttonVariants({ variant: "ghost" })}>
           Batal
@@ -155,19 +150,23 @@ export function NoteForm({
         {onDelete && (
           <div className="ml-auto flex items-center gap-2">
             {confirming ? (
-              <>
+              <div className="flex gap-2 duration-200 animate-in fade-in slide-in-from-right-2 motion-reduce:animate-none">
                 <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
                   Jangan hapus
                 </Button>
                 <CsrfButton
                   type="button"
                   disabled={pending}
+                  pending={pending && deleting}
                   className="bg-red-700 text-white hover:bg-red-800"
-                  onClick={(event) => save(event.currentTarget, onDelete)}
+                  onClick={(event) => {
+                    setDeleting(true);
+                    save(event.currentTarget, onDelete);
+                  }}
                 >
-                  Ya, hapus
+                  {pending && deleting ? "Menghapus..." : "Ya, hapus"}
                 </CsrfButton>
-              </>
+              </div>
             ) : (
               <Button type="button" variant="outline" onClick={() => setConfirming(true)}>
                 Hapus

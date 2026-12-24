@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { findCollection } from "@/admin/collections";
 import {
   formValues,
-  imageBaseUrl,
   inCollection,
   isPublished,
   listImages,
@@ -11,7 +10,7 @@ import {
   titleOf,
 } from "@/admin/vault";
 import { EditNoteForm } from "@/components/admin/forms";
-import { PageHeader } from "@/components/admin/page-header";
+import { AdminPage } from "@/components/admin/admin-page";
 
 interface Props {
   params: { collection: string };
@@ -26,8 +25,7 @@ export default async function EditNotePage({ params, searchParams }: Props) {
   if (!note || note.data.type !== collection.type) notFound();
 
   return (
-    <>
-      <PageHeader title={titleOf(note)} />
+    <AdminPage title={titleOf(note)}>
       <EditNoteForm
         key={note.sha}
         collection={params.collection}
@@ -37,10 +35,9 @@ export default async function EditNotePage({ params, searchParams }: Props) {
         body={collection.body}
         values={formValues(collection.fields, note)}
         images={listImages(vault)}
-        imageBaseUrl={imageBaseUrl(vault)}
         published={isPublished(note)}
         backHref={`/admin/${params.collection}`}
       />
-    </>
+    </AdminPage>
   );
 }

@@ -138,6 +138,12 @@ export const MAX_UPLOAD_BYTES = 3.5 * 1024 * 1024;
 /** Values as the forms hold them. Lists are comma-separated. */
 export type FormValues = Record<string, string>;
 
+/** An image of the vault: its path, and an address that also works before publishing. */
+export interface VaultImage {
+  path: string;
+  url: string;
+}
+
 export interface Photo {
   /** Vault path, or "" for a new photo sent along as a file. */
   src: string;
@@ -156,9 +162,9 @@ export interface Proof {
   trap: string;
 }
 
-/** `next` is the page to open after saving. */
+/** `next` is the page to open after saving, `message` tells what happened. */
 export type ActionResult =
-  | { next: string; error?: undefined }
+  | { next: string; message?: string; error?: undefined }
   | {
       error: string;
       fields?: Record<string, string>;

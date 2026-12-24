@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { logout } from "@/admin/actions";
 import { COLLECTIONS } from "@/admin/collections";
 import { csrfToken, requireSession } from "@/admin/session";
 import { CsrfProvider } from "@/components/admin/csrf";
+import { LogoutButton } from "@/components/admin/logout-button";
+import { ProgressBar } from "@/components/admin/progress-bar";
+import { ToastProvider } from "@/components/admin/toast";
 import { ModeToggle } from "@/components/mode-toggle";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 const LINKS = [
   { href: "/admin", label: "Ringkasan" },
@@ -17,7 +21,10 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
   const csrf = csrfToken(requireSession());
 
   return (
-    <>
+    <CsrfProvider token={csrf}>
+      <Suspense>
+        <ProgressBar />
+      </Suspense>
       <header className="mb-8 space-y-3 border-b pb-3">
         <div className="flex items-center gap-1">
           <span className="mr-auto font-semibold">Admin portfolio</span>
@@ -25,9 +32,7 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
             Lihat web
           </a>
           <form action={logout}>
-            <Button name="csrf" value={csrf} variant="ghost" size="sm">
-              Keluar
-            </Button>
+            <LogoutButton />
           </form>
           <ModeToggle className={buttonVariants({ variant: "ghost", size: "icon" })} />
         </div>
@@ -36,7 +41,6 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
             <Link
               key={href}
               href={href}
-              prefetch={false}
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               {label}
@@ -45,8 +49,8 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
         </nav>
       </header>
       <main>
-        <CsrfProvider token={csrf}>{children}</CsrfProvider>
+        <ToastProvider>{children}</ToastProvider>
       </main>
-    </>
+    </CsrfProvider>
   );
 }

@@ -4,13 +4,16 @@ import Link from "next/link";
 import { XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { updateGallery } from "@/admin/actions";
-import type { Photo } from "@/admin/collections";
+import type { Photo, VaultImage } from "@/admin/collections";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { animateOrder } from "./animate-order";
 import { CsrfButton } from "./csrf";
 import { Honeypot } from "./honeypot";
 import { move, MoveButtons } from "./move-buttons";
 import { shrinkImage } from "./shrink-image";
 import { errorClass, inputClass } from "./styles";
+import { Spinner } from "./spinner";
+import { Thumbnail } from "./thumbnail";
 import { useSave } from "./use-save";
 
 const RATIOS = ["1/1", "4/5", "5/6", "3/4", "2/3", "9/16", "5/4", "4/3", "3/2", "16/9"];
@@ -18,6 +21,7 @@ const RATIOS = ["1/1", "4/5", "5/6", "3/4", "2/3", "9/16", "5/4", "4/3", "3/2", 
 interface Row extends Photo {
   id: string;
   file?: File;
+  /** Address of the picture shown in the form. */
   preview?: string;
 }
 
@@ -32,15 +36,21 @@ function closestRatio(width: number, height: number) {
 interface Props {
   sha: string;
   photos: Photo[];
-  imageBaseUrl: string;
+  images: VaultImage[];
 }
 
-export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
+export function GalleryForm({ sha, photos, images }: Props) {
+  const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const nextId = useRef(photos.length);
   const [rows, setRows] = useState<Row[]>(() =>
-    photos.map((photo, index) => ({ ...photo, id: String(index) }))
+    photos.map((photo, index) => ({
+      ...photo,
+      id: String(index),
+      preview: images.find(({ path }) => path === photo.src)?.url,
+    }))
   );
+  const [reading, setReading] = useState(false);
   const [unreadable, setUnreadable] = useState<string[]>([]);
   const { save, pending, problem, trap } = useSave();
   // Errors arrive by position, so they go away once the rows change.
@@ -48,6 +58,7 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
   const errors = checkedRows === rows ? problem?.fields : undefined;
 
   async function add(files: File[]) {
+    setReading(true);
     const failed: string[] = [];
     const added: Row[] = [];
     for (const source of files) {
@@ -65,6 +76,7 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
         failed.push(source.name);
       }
     }
+    setReading(false);
     setUnreadable(failed);
     setRows((current) => [...added, ...current]);
   }
@@ -102,8 +114,9 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
           event.target.value = "";
         }}
       />
-      <Button variant="outline" onClick={() => input.current?.click()}>
-        Tambah foto
+      <Button variant="outline" disabled={reading} onClick={() => input.current?.click()}>
+        {reading && <Spinner className="mr-2" />}
+        {reading ? "Memproses foto..." : "Tambah foto"}
       </Button>
       {unreadable.length > 0 && (
         <p role="alert" className={errorClass}>
@@ -111,18 +124,19 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
         </p>
       )}
 
-      <ol className="divide-y rounded-lg border">
+      <ol ref={list} className="divide-y rounded-lg border">
         {rows.map((row, index) => {
           const name = `foto ${index + 1}`;
           return (
-            <li key={row.id} className="flex flex-wrap items-center gap-3 p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a preview, not a page image */}
-              <img
-                src={row.preview ?? imageBaseUrl + encodeURI(row.src)}
-                alt=""
-                loading="lazy"
-                className="size-16 rounded-md border bg-muted object-cover"
-              />
+            <li
+              key={row.id}
+              className="flex flex-wrap items-center gap-3 bg-background p-3 first:rounded-t-lg last:rounded-b-lg"
+            >
+              {row.preview ? (
+                <Thumbnail src={row.preview} size={64} className="size-16 rounded-md border object-cover" />
+              ) : (
+                <div className="size-16 rounded-md border bg-muted" />
+              )}
               <div className="flex min-w-48 flex-1 flex-col gap-2 sm:flex-row">
                 <input
                   aria-label={`Deskripsi ${name}`}
@@ -148,14 +162,20 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
                   label={name}
                   index={index}
                   count={rows.length}
-                  onMove={(step) => setRows(move(rows, index, step))}
+                  onMove={(step) =>
+                    animateOrder(list.current, () => setRows(move(rows, index, step)))
+                  }
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   aria-label={`Hapus ${name}`}
-                  onClick={() => setRows(rows.filter(({ id }) => id !== row.id))}
+                  onClick={() =>
+                    animateOrder(list.current, () =>
+                      setRows(rows.filter(({ id }) => id !== row.id))
+                    )
+                  }
                 >
                   <XIcon className="size-4" />
                 </Button>
@@ -166,13 +186,9 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
         })}
       </ol>
 
-      {problem && (
-        <p role="alert" className={errorClass}>
-          {problem.error}
-        </p>
-      )}
+      {problem && <p className={errorClass}>{problem.error}</p>}
       <div className="flex gap-2 border-t pt-5">
-        <CsrfButton disabled={pending} onClick={(event) => submit(event.currentTarget)}>
+        <CsrfButton disabled={reading} pending={pending} onClick={(event) => submit(event.currentTarget)}>
           {pending ? "Menyimpan..." : "Simpan"}
         </CsrfButton>
         <Link href="/admin" className={buttonVariants({ variant: "ghost" })}>

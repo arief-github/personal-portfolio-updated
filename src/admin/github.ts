@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { ADMIN_LOGIN, ADMIN_USER_ID, BRANCH, REPO, VAULT, WORKFLOW } from "./config";
 
 export class GitHubError extends Error {
@@ -33,44 +34,81 @@ export async function github<T>(
   return response.json();
 }
 
-/** The vault as it is in one commit. Paths are relative to the vault folder. */
+/** Files of the vault. Paths are relative to the vault folder. */
 export interface VaultTree {
-  commit: string;
-  tree: string;
   /** Path to blob sha. */
   files: Map<string, string>;
 }
 
-export async function readTree(token: string): Promise<VaultTree> {
-  const ref = await github<{ object: { sha: string } }>(
-    token,
-    `/repos/${REPO}/git/ref/heads/${BRANCH}`
-  );
-  const commit = ref.object.sha;
-  const [{ tree }, listing] = await Promise.all([
-    github<{ tree: { sha: string } }>(token, `/repos/${REPO}/git/commits/${commit}`),
-    github<{ tree: { path: string; type: string; sha: string }[]; truncated: boolean }>(
-      token,
-      `/repos/${REPO}/git/trees/${commit}?recursive=1`
-    ),
-  ]);
-  if (listing.truncated) throw new Error("The repository is too large to list");
-
-  const prefix = `${VAULT}/`;
-  return {
-    commit,
-    tree: tree.sha,
-    files: new Map(
-      listing.tree
-        .filter((entry) => entry.type === "blob" && entry.path.startsWith(prefix))
-        .map((entry) => [entry.path.slice(prefix.length), entry.sha])
-    ),
-  };
+/** The vault in one exact commit, which a new commit can build on. */
+export interface VaultHead extends VaultTree {
+  commit: string;
+  tree: string;
 }
 
+interface Listing {
+  sha: string;
+  tree: { path: string; type: string; sha: string }[];
+  truncated: boolean;
+}
+
+function listFiles(token: string, ref: string) {
+  return github<Listing>(token, `/repos/${REPO}/git/trees/${ref}?recursive=1`);
+}
+
+function toFiles(listing: Listing) {
+  if (listing.truncated) throw new Error("The repository is too large to list");
+  const prefix = `${VAULT}/`;
+  return new Map(
+    listing.tree
+      .filter((entry) => entry.type === "blob" && entry.path.startsWith(prefix))
+      .map((entry) => [entry.path.slice(prefix.length), entry.sha])
+  );
+}
+
+/** For showing the vault: a single request. */
+export async function readTree(token: string): Promise<VaultTree> {
+  return { files: toFiles(await listFiles(token, BRANCH)) };
+}
+
+/** For changing the vault: also says which commit the files belong to. */
+export async function readHead(token: string): Promise<VaultHead> {
+  const [branch, latest] = await Promise.all([
+    github<{ commit: { sha: string; commit: { tree: { sha: string } } } }>(
+      token,
+      `/repos/${REPO}/branches/${BRANCH}`
+    ),
+    listFiles(token, BRANCH),
+  ]);
+  const commit = branch.commit.sha;
+  const tree = branch.commit.commit.tree.sha;
+  // The branch can move between the two answers. Building on a mix of both
+  // would undo the other change, so then the files are listed again.
+  const listing = [commit, tree].includes(latest.sha) ? latest : await listFiles(token, tree);
+  return { commit, tree, files: toFiles(listing) };
+}
+
+/** Texts this server instance has read before. */
+const texts = new Map<string, string>();
+
+/**
+ * Text of one version of a file. A sha always stands for the same content, so
+ * it is fetched once and then kept, also for other instances.
+ */
 export async function readText(token: string, sha: string): Promise<string> {
-  const blob = await github<{ content: string }>(token, `/repos/${REPO}/git/blobs/${sha}`);
-  return Buffer.from(blob.content, "base64").toString("utf8");
+  const known = texts.get(sha);
+  if (known !== undefined) return known;
+  const read = unstable_cache(
+    async () => {
+      const blob = await github<{ content: string }>(token, `/repos/${REPO}/git/blobs/${sha}`);
+      return Buffer.from(blob.content, "base64").toString("utf8");
+    },
+    ["vault-text", sha],
+    { revalidate: false }
+  );
+  const text = await read();
+  texts.set(sha, text);
+  return text;
 }
 
 export interface Change {
@@ -83,7 +121,7 @@ export interface Change {
 /** Saves all changes as one commit, so that a note never goes live without its image. */
 export async function commit(
   token: string,
-  base: VaultTree,
+  base: VaultHead,
   message: string,
   changes: Change[]
 ) {

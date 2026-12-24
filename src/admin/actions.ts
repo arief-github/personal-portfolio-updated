@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   CSRF_ERROR_PATH,
@@ -15,7 +15,7 @@ import {
   type Proof,
 } from "./collections";
 import { REPO } from "./config";
-import { commit, countRecentCommits, GitHubError, readTree, type Change, type VaultTree } from "./github";
+import { commit, countRecentCommits, GitHubError, readHead, type Change, type VaultTree } from "./github";
 import { readUpload } from "./images";
 import { noteFileName, replaceGallery, stringifyNote, type Note } from "./notes";
 import { checkCsrfToken, csrfToken, endSession, getSession } from "./session";
@@ -83,7 +83,7 @@ async function save(
   try {
     const since = new Date(Date.now() - SAVE_WINDOW_MINUTES * 60_000);
     const [vault, recentSaves] = await Promise.all([
-      readTree(session.token),
+      readHead(session.token),
       countRecentCommits(session.token, since, MAX_SAVES),
     ]);
     if (recentSaves >= MAX_SAVES) {
@@ -116,8 +116,15 @@ async function save(
     }
   }
 
-  revalidatePath("/admin", "layout");
-  return { next: `${next}?status=${saved ? "saved" : "unchanged"}` };
+  // Makes the browser drop the admin pages it remembers. The tag is on nothing:
+  // `revalidatePath` would also throw away the texts that `readText` keeps.
+  revalidateTag("admin-pages");
+  return {
+    next,
+    message: saved
+      ? "Tersimpan. Perubahan tampil di web dalam 1 sampai 2 menit."
+      : "Tidak ada yang berubah, jadi tidak ada yang disimpan.",
+  };
 }
 
 function text(form: FormData, name: string) {
