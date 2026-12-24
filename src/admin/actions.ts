@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  CSRF_ERROR_PATH,
   GALLERY_PATH,
   PROFILE_FIELDS,
   PROFILE_PATH,
@@ -17,7 +18,7 @@ import { REPO } from "./config";
 import { commit, countRecentCommits, GitHubError, readTree, type Change, type VaultTree } from "./github";
 import { readUpload } from "./images";
 import { noteFileName, replaceGallery, stringifyNote, type Note } from "./notes";
-import { endSession, getSession, isCsrfToken } from "./session";
+import { checkCsrfToken, csrfToken, endSession, getSession } from "./session";
 import { IMAGE_PATTERN, inCollection, readCollection, readNote, titleOf } from "./vault";
 
 /*
@@ -64,8 +65,13 @@ async function save(
     return { error: "Sesi Anda habis. Login lagi di tab baru, lalu simpan ulang di sini." };
   }
 
-  if (!isCsrfToken(session, proof?.csrf)) {
-    return { error: "Halaman ini sudah terlalu lama terbuka. Salin isian Anda, muat ulang, lalu simpan lagi." };
+  const csrf = checkCsrfToken(session, proof?.csrf);
+  if (csrf === "invalid") return { next: CSRF_ERROR_PATH };
+  if (csrf === "expired") {
+    return {
+      error: "Halaman ini sudah lama terbuka, jadi token keamanannya diperbarui. Isian Anda masih ada, tekan tombolnya sekali lagi.",
+      csrf: csrfToken(session),
+    };
   }
   if (proof.trap) {
     return {
@@ -384,8 +390,8 @@ export async function updateGallery(
 
 export async function logout(form: FormData) {
   const session = getSession();
-  // Otherwise another site could sign the user out.
-  if (session && !isCsrfToken(session, form.get("csrf"))) redirect("/admin");
+  // Otherwise another site could sign the user out. An old token of ours is fine here.
+  if (session && checkCsrfToken(session, form.get("csrf")) === "invalid") redirect(CSRF_ERROR_PATH);
   endSession();
   redirect("/admin/login");
 }

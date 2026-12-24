@@ -145,8 +145,12 @@ export interface Photo {
   alt: string;
 }
 
+/** Page for a CSRF token that was changed or removed. */
+export const CSRF_ERROR_PATH = "/admin/csrf-error";
+
 /** Sent along with every save. */
 export interface Proof {
+  /** Token read from the button that was pressed. */
   csrf: string;
   /** Value of the honeypot field, which people never see and only bots fill in. */
   trap: string;
@@ -155,4 +159,9 @@ export interface Proof {
 /** `next` is the page to open after saving. */
 export type ActionResult =
   | { next: string; error?: undefined }
-  | { error: string; fields?: Record<string, string> };
+  | {
+      error: string;
+      fields?: Record<string, string>;
+      /** Replaces an expired token, so that the open form can be sent again. */
+      csrf?: string;
+    };

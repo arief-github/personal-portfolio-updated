@@ -5,6 +5,7 @@ import { useState } from "react";
 import { reorderNotes } from "@/admin/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CsrfButton } from "./csrf";
 import { move, MoveButtons } from "./move-buttons";
 import { errorClass } from "./styles";
 import { useSave } from "./use-save";
@@ -52,9 +53,9 @@ export function NoteList({ collection, items }: { collection: string; items: Ite
       )}
       {changed && (
         <div className="flex gap-2">
-          <Button
+          <CsrfButton
             disabled={pending}
-            onClick={() => save((proof) =>
+            onClick={(event) => save(event.currentTarget, (proof) =>
                 reorderNotes(
                   proof,
                   collection,
@@ -63,7 +64,7 @@ export function NoteList({ collection, items }: { collection: string; items: Ite
               )}
           >
             {pending ? "Menyimpan..." : "Simpan urutan"}
-          </Button>
+          </CsrfButton>
           <Button variant="ghost" disabled={pending} onClick={() => setOrder(items)}>
             Batal
           </Button>

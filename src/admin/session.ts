@@ -105,26 +105,28 @@ export function requireSession(): Session {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const today = () => Math.floor(Date.now() / DAY_MS);
 
 /**
  * Proof that a request comes from a page of ours: other sites can make the
- * browser send the cookie, but cannot read this token. It belongs to the user
- * and the day, not to one login, so a form that is still open keeps working
- * after signing in again in another tab.
+ * browser send the cookie, but cannot read this token. It has the form
+ * `<day>.<signature>` and belongs to the user, not to one login, so a form that
+ * is still open keeps working after signing in again in another tab.
  */
-export function csrfToken(session: Session, day = Math.floor(Date.now() / DAY_MS)): string {
+export function csrfToken(session: Session, day = today()): string {
   const key = deriveKey("admin-csrf");
   if (!key) throw new Error("GitHub App is not configured");
-  return createHmac("sha256", key).update(`${session.userId}:${day}`).digest("base64url");
+  const signature = createHmac("sha256", key).update(`${session.userId}:${day}`).digest("base64url");
+  return `${day}.${signature}`;
 }
 
-/** Accepts the tokens of today and yesterday (UTC). */
-export function isCsrfToken(session: Session, token: unknown): boolean {
-  if (typeof token !== "string") return false;
+/** "expired" is a token we did issue, before yesterday (UTC). Anything else is "invalid". */
+export function checkCsrfToken(session: Session, token: unknown): "valid" | "expired" | "invalid" {
+  if (typeof token !== "string") return "invalid";
+  const day = Number(token.split(".")[0]);
+  if (!Number.isSafeInteger(day) || day > today()) return "invalid";
   const given = Buffer.from(token);
-  const today = Math.floor(Date.now() / DAY_MS);
-  return [today, today - 1].some((day) => {
-    const expected = Buffer.from(csrfToken(session, day));
-    return given.length === expected.length && timingSafeEqual(given, expected);
-  });
+  const expected = Buffer.from(csrfToken(session, day));
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return "invalid";
+  return day >= today() - 1 ? "valid" : "expired";
 }

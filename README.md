@@ -31,7 +31,7 @@ Jangan pernah menulis client secret di repo ini. Bila bocor, buat yang baru di G
 
 ## Keamanan
 
-- **CSRF:** setiap aksi memeriksa token yang hanya bisa dibaca halaman admin. Halaman admin juga tidak bisa ditampilkan di dalam frame situs lain.
+- **CSRF:** setiap tombol yang mengubah sesuatu (`CsrfButton`) membawa token di `value`-nya, dan server memeriksanya. Token yang diubah atau dihapus membuka halaman error CSRF. Token yang kedaluwarsa diperbarui tanpa menghilangkan isian. Halaman admin juga tidak bisa ditampilkan di dalam frame situs lain.
 - **Honeypot:** formulir punya isian tersembunyi. Bila terisi, simpan ditolak.
 - **Batas simpan:** 20 commit ke vault per 10 menit (`src/admin/actions.ts`). Yang dihitung adalah commit di GitHub, termasuk push dari Obsidian.
 - **Batas kunjungan per IP:** diatur di Vercel supaya permintaan berlebih berhenti sebelum sampai ke aplikasi. Paket Hobby mendapat [satu aturan gratis](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).

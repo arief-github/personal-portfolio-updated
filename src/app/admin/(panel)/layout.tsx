@@ -25,8 +25,7 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
             Lihat web
           </a>
           <form action={logout}>
-            <input type="hidden" name="csrf" value={csrf} />
-            <Button variant="ghost" size="sm">
+            <Button name="csrf" value={csrf} variant="ghost" size="sm">
               Keluar
             </Button>
           </form>
@@ -46,7 +45,7 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
         </nav>
       </header>
       <main>
-        <CsrfProvider value={csrf}>{children}</CsrfProvider>
+        <CsrfProvider token={csrf}>{children}</CsrfProvider>
       </main>
     </>
   );

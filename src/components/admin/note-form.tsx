@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ActionResult, Field, FormValues, Proof } from "@/admin/collections";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CsrfButton } from "./csrf";
 import { Honeypot } from "./honeypot";
 import { ImageField } from "./image-field";
 import { errorClass, hintClass, inputClass } from "./styles";
@@ -48,7 +49,9 @@ export function NoteForm({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     files.current.forEach((file, name) => data.set(`${name}__file`, file));
-    save((proof) => onSave(proof, data), Array.from(files.current.values()));
+    // Also set when the form is sent with the Enter key.
+    const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    save(button, (proof) => onSave(proof, data), Array.from(files.current.values()));
   }
 
   function describe(name: string, hint?: string) {
@@ -143,9 +146,9 @@ export function NoteForm({
       )}
 
       <div className="flex flex-wrap items-center gap-2 border-t pt-5">
-        <Button type="submit" disabled={pending}>
+        <CsrfButton type="submit" disabled={pending}>
           {pending ? "Memproses..." : "Simpan"}
-        </Button>
+        </CsrfButton>
         <Link href={backHref} className={buttonVariants({ variant: "ghost" })}>
           Batal
         </Link>
@@ -156,14 +159,14 @@ export function NoteForm({
                 <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
                   Jangan hapus
                 </Button>
-                <Button
+                <CsrfButton
                   type="button"
                   disabled={pending}
                   className="bg-red-700 text-white hover:bg-red-800"
-                  onClick={() => save(onDelete)}
+                  onClick={(event) => save(event.currentTarget, onDelete)}
                 >
                   Ya, hapus
-                </Button>
+                </CsrfButton>
               </>
             ) : (
               <Button type="button" variant="outline" onClick={() => setConfirming(true)}>
