@@ -1,0 +1,16 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  images: {
+    // Serve modern formats from the existing PNG/JPG sources — the optimizer
+    // re-encodes on demand, so no asset conversion is needed in the repo.
+    formats: ["image/avif", "image/webp"],
+    // The layout is capped at max-w-2xl (672px), so the huge default candidates
+    // only waste optimizer work and cache entries.
+    deviceSizes: [384, 640, 750, 828, 1080, 1200],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
+};
+
+export default nextConfig;

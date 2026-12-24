@@ -1,0 +1,112 @@
+---
+title: "Generic Component Typescript"
+publishedAt: "2025-05-26"
+summary: "Penjelasan Mengenai Built In Types Generic"
+author: "Arief Kurniawan"
+tags: ["typescript", "react", "programming"]
+---
+
+Tentu, mari kita bahas lebih dalam mengenai Generic Type dan Generic React Component dengan contoh-contoh yang lebih konkret.
+
+## Generic Type: Konsep Dasar
+
+**Generic Type** adalah fitur dalam banyak bahasa pemrograman yang memungkinkan kita membuat fungsi, kelas, atau struktur data yang dapat bekerja dengan berbagai tipe data tanpa harus menulis ulang kode untuk setiap tipe. Ini membuat kode menjadi lebih fleksibel, reusable, dan type-safe.
+
+**Contoh dalam TypeScript:**
+
+TypeScript
+
+```ts
+function identity<T>(arg: T): T {
+  return arg;
+}
+
+let output = identity<string>("myString");  // Output: "myString"
+```
+
+Di contoh di atas:
+
+- `T` adalah parameter tipe generik.
+- Fungsi `identity` akan mengembalikan nilai dengan tipe yang sama dengan argumen yang diberikan.
+
+## Generic React Component
+
+**Generic React Component** adalah komponen React yang menggunakan generic type untuk membuat komponen yang lebih fleksibel dan dapat digunakan dengan berbagai tipe props.
+
+**Contoh:**
+
+TypeScript
+
+```ts
+interface GenericProps<T> {
+  data: T;
+}
+
+const GenericComponent: React.FC<GenericProps<any>> = ({ data }) => {
+  return (
+    <div>
+      {data}
+    </div>
+  );
+};
+
+// Penggunaan
+<GenericComponent data={42} /> // Data bertipe number
+<GenericComponent data={{ name: 'John' }} /> // Data bertipe object
+```
+
+Di contoh di atas:
+
+- `GenericProps` adalah interface generik yang memiliki properti `data` dengan tipe `T`.
+- `GenericComponent` adalah komponen fungsional yang menerima props dengan tipe `GenericProps<any>`. `any` di sini berarti komponen ini dapat menerima props dengan tipe data apa pun.
+
+**Keuntungan Menggunakan Generic React Component:**
+
+- **Fleksibilitas:** Komponen dapat digunakan dengan berbagai tipe data.
+- **Type Safety:** Kompiler dapat melakukan pemeriksaan tipe yang lebih baik, sehingga mengurangi kemungkinan error.
+- **Reusability:** Komponen menjadi lebih reusable karena tidak terikat pada tipe data tertentu.
+- **Dokumentasi yang Lebih Baik:** Menggunakan generic type membuat dokumentasi komponen menjadi lebih jelas dan mudah dipahami.
+
+## Contoh Lebih Kompleks: Generic List Component
+
+TypeScript
+
+```ts
+interface ListItemProps<T> {
+  item: T;
+  renderItem: (item: T) => React.ReactNode;
+}
+
+const GenericList: React.FC<ListItemProps<any>> = ({ items, renderItem }) => {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.id}>{renderItem(item)}</li>
+      ))}
+    </ul>
+  );
+};
+
+// Penggunaan
+const userList = [
+  { id: 1, name: 'John' },
+  { id: 2, name: 'Jane' },
+];
+
+<GenericList
+  items={userList}
+  renderItem={(user) => <div>{user.name}</div>}
+/>
+```
+
+Komponen `GenericList` di atas dapat digunakan untuk menampilkan list dari berbagai jenis data, asalkan kita menyediakan fungsi `renderItem` yang sesuai untuk merender setiap item.
+
+## Kapan Menggunakan Generic Type?
+
+- **Ketika Anda ingin membuat komponen atau fungsi yang sangat fleksibel.**
+- **Ketika Anda ingin meningkatkan type safety dalam kode Anda.**
+- **Ketika Anda ingin membuat kode yang lebih reusable.**
+
+**Kesimpulan**
+
+Generic Type adalah alat yang sangat berguna dalam pengembangan perangkat lunak, terutama dalam konteks React. Dengan menggunakan generic type, kita dapat membuat komponen yang lebih fleksibel, reusable, dan type-safe. Ini membantu kita menulis kode yang lebih bersih, mudah dipelihara, dan lebih sedikit error.

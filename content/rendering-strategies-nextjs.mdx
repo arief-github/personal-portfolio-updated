@@ -1,0 +1,28 @@
+---
+title: "Strategi Rendering pada Next JS"
+publishedAt: "2025-05-26"
+summary: "Menjelaskan Beberapa Strategi dan Pendekatan Rendering pada Next JS"
+tags: ["nextjs", "react", "performance"]
+---
+
+Next.js bisa melakukan rendering HTML secara dinamis di server untuk setiap permintaan, kemudian mengirimkannya ke web browser. Proses ini disebut dengan SSR (Server-Side Rendering). Setelah itu, browser akan mengambil semua skrip yang diminta oleh halaman dan melakukan hidrasi DOM, sehingga halaman menjadi interaktif tanpa perlu refresh atau gangguan.
+
+SSR memiliki beberapa keuntungan dibandingkan dengan CSR (Client-Side Rendering) standar React, yaitu:
+
+- Aplikasi web lebih aman: Karena aktivitas seperti mengelola cookie, memanggil API pribadi, dan validasi data terjadi di server, maka data sensitif tidak akan terekspos ke klien.
+- Situs web lebih kompatibel: Situs web akan tetap bisa diakses meskipun pengguna menonaktifkan JavaScript atau menggunakan browser lama.
+- SEO (Search Engine Optimization) yang lebih baik: Mesin pencari dapat dengan mudah memahami konten halaman web Anda karena HTML sudah tersedia saat halaman dikirimkan dari server.
+
+**Kekurangan SSR pada Next.js:**
+
+- **Beban Server yang Lebih Tinggi:**
+    - SSR memerlukan server untuk merender halaman web setiap kali ada permintaan.
+    - Hal ini meningkatkan beban pada server, membutuhkan sumber daya yang lebih besar, dan berpotensi meningkatkan biaya hosting.
+    - Sebaliknya, CSR dan SSG dapat di-deploy sebagai file HTML statis, mengurangi beban server secara signifikan.
+- **Latensi yang Lebih Tinggi:**
+    - Setiap permintaan pada SSR harus menunggu server merender halaman terlebih dahulu.
+    - Jika halaman membutuhkan data dari API eksternal, maka setiap permintaan harus menunggu API tersebut merespons.
+    - Hal ini dapat menyebabkan waktu loading halaman yang lebih lama dibandingkan dengan CSR atau SSG.
+- **Kompleksitas Pengembangan:**
+    - Mengimplementasikan SSR dapat lebih kompleks dibandingkan dengan CSR.
+    - Anda perlu mempertimbangkan bagaimana data akan diambil dan ditampilkan di server, serta memastikan bahwa halaman tetap bisa berfungsi dengan baik di sisi klien setelah hidrasi.
