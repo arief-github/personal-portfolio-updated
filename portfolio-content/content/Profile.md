@@ -13,4 +13,4 @@ linkedin: "https://www.linkedin.com/in/arief-kurniawan-1b79aa234/"
 publish: true
 ---
 
-Results-driven Frontend Developer with 3 years of hands-on experience in developing modern web applications using Vue.js and React. Proven ability to work closely with designers, backend developers, and stakeholders to deliver seamless and engaging user interfaces.
+Results-driven Frontend Developer with 3 years of hands-on experience in developing modern web applications using Vue.js and React. Proven ability to work closely with designers, backend developers, and stakeholders to deliver seamless and engaging user interfaces. Let's Connect!
