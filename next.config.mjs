@@ -7,6 +7,13 @@ const portfolioContentUrl = new URL(
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // Preview images are drawn on request, and Next.js does not detect on its
+    // own that this route reads the local posts.
+    outputFileTracingIncludes: {
+      "/blog/**": ["./content/*.mdx"],
+    },
+  },
   images: {
     // Images in the Obsidian vault are served by the content site.
     remotePatterns: [
