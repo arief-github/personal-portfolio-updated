@@ -1,4 +1,3 @@
-import React from "react";
 import { Icons } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -16,7 +15,7 @@ interface Props {
   }[];
 }
 
-export const HackathonCard = React.memo(function HackathonCard({
+export function HackathonCard({
   title,
   description,
   dates,
@@ -70,4 +69,4 @@ export const HackathonCard = React.memo(function HackathonCard({
       )}
     </li>
   );
-});
+}

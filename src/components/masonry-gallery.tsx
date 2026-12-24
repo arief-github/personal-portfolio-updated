@@ -10,7 +10,7 @@ export function MasonryGallery({ items }: { items: GalleryItem[] }) {
   return (
     <div className="w-full">
       <div className="columns-2 gap-4 md:columns-3">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <article key={item.src} className="mb-4 break-inside-avoid">
             <div className="group overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
               <div
@@ -22,7 +22,8 @@ export function MasonryGallery({ items }: { items: GalleryItem[] }) {
                   alt={item.alt}
                   fill
                   sizes={GALLERY_SIZES}
-                  loading="lazy"
+                  // The first photo is the largest element in the first viewport.
+                  priority={index === 0}
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>

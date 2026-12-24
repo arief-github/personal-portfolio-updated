@@ -79,7 +79,7 @@ export default async function Blog({
   }
 
   return (
-    <section id="blog">
+    <main id="blog">
       <Link 
         href="/blog" 
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors"
@@ -125,6 +125,6 @@ export default async function Blog({
       ></article>
       {post.source.includes('<pre class="mermaid">') && <MermaidDiagrams />}
       <SuggestedReads currentSlug={params.slug} />
-    </section>
+    </main>
   );
 }

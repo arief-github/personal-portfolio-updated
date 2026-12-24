@@ -20,7 +20,7 @@
       --secondary-foreground: 0 0% 9%;
 
       --muted: 0 0% 96.1%;
-      --muted-foreground: 0 0% 45.1%;
+      --muted-foreground: 0 0% 42%;
 
       --accent: 0 0% 96.1%;
     --accent-foreground: 0 0% 9%;
@@ -98,6 +98,20 @@
       both;
   }
 
+  /* For LCP candidates: an element at opacity 0 does not count as painted. */
+  @keyframes slide-in {
+    from {
+      transform: translateY(var(--bf-y-from, 6px));
+    }
+    to {
+      transform: translateY(var(--bf-y-to, -6px));
+    }
+  }
+
+  .blur-fade-visible {
+    animation-name: slide-in;
+  }
+
   /* Full-surface blur is the expensive part; skip it on phones. */
   @media (max-width: 640px) {
     .blur-fade {
@@ -140,6 +154,8 @@
   code[data-theme*=" "],
   code[data-theme*=" "] span {
     color: var(--shiki-light);
+    /* GitHub's orange and red are too pale for WCAG AA on the light background. */
+    color: color-mix(in srgb, var(--shiki-light) 80%, black);
     background-color: var(--shiki-light-bg);
   }
    

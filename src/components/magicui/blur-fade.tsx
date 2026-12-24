@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { clsx } from "clsx";
 import type { CSSProperties, ReactNode } from "react";
 
 interface BlurFadeProps {
@@ -8,6 +8,8 @@ interface BlurFadeProps {
   delay?: number;
   yOffset?: number;
   blur?: string;
+  /** Moves without fading, so an LCP candidate counts as painted at once. */
+  keepVisible?: boolean;
 }
 
 /**
@@ -19,6 +21,9 @@ interface BlurFadeProps {
  * instance. The observer result was discarded on every call site (`inView`
  * defaulted to false, which made `isInView` unconditionally true), so the
  * on-screen behaviour is unchanged.
+ *
+ * Client components render this too, so it uses `clsx` rather than `cn`, which
+ * would add tailwind-merge to their bundle.
  */
 const BlurFade = ({
   children,
@@ -27,10 +32,11 @@ const BlurFade = ({
   delay = 0,
   yOffset = 6,
   blur = "6px",
+  keepVisible = false,
 }: BlurFadeProps) => {
   return (
     <div
-      className={cn("blur-fade", className)}
+      className={clsx("blur-fade", keepVisible && "blur-fade-visible", className)}
       style={
         {
           "--bf-duration": `${duration}s`,
