@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { fetchWithRetry } from "@/lib/fetch-with-retry";
 import snapshot from "./portfolio.snapshot.json";
 
 /**
@@ -114,7 +115,7 @@ function withRemoteAssets(portfolio: Portfolio): Portfolio {
 
 export const getPortfolio = cache(async (): Promise<Portfolio> => {
   const url = `${PORTFOLIO_CONTENT_URL}/static/portfolio.json`;
-  const response = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
+  const response = await fetchWithRetry(url, { next: { revalidate: REVALIDATE_SECONDS } });
 
   // The content site has not been published yet. The snapshot uses the copies
   // of the same images in this repository's `public` folder.

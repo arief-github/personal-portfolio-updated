@@ -3,6 +3,7 @@ import rehypeParse from "rehype-parse";
 import rehypeStringify from "rehype-stringify";
 import { unified } from "unified";
 import { SKIP, visit } from "unist-util-visit";
+import { fetchWithRetry } from "@/lib/fetch-with-retry";
 import type { Post, PostSummary } from "./blog";
 
 /**
@@ -33,7 +34,7 @@ interface WikiPost extends PostSummary {
 /** Throws on failure so Next.js keeps serving the last good page. */
 async function fetchWiki(path: string): Promise<Response> {
   const url = `${WIKI_URL}/${encodeURI(path)}`;
-  const response = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
+  const response = await fetchWithRetry(url, { next: { revalidate: REVALIDATE_SECONDS } });
   if (!response.ok) throw new Error(`${url} responded ${response.status}`);
   return response;
 }
