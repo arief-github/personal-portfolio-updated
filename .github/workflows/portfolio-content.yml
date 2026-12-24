@@ -1,0 +1,84 @@
+name: Deploy konten portfolio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - portfolio-content/**
+      - .github/workflows/portfolio-content.yml
+  pull_request:
+    paths:
+      - portfolio-content/**
+      - .github/workflows/portfolio-content.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Quartz 4.5.2 (branch v4), sama dengan programming-wiki-site. Ganti SHA ini untuk upgrade.
+  QUARTZ_SHA: d25a6eabf96751ffca56f8a8139272def7a65041
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: site
+
+      - uses: actions/checkout@v7
+        with:
+          repository: jackyzha0/quartz
+          ref: ${{ env.QUARTZ_SHA }}
+          path: quartz
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            site/portfolio-content/package-lock.json
+            quartz/package-lock.json
+
+      # Dijalankan lebih dulu karena langkah ini juga memvalidasi isi vault.
+      - name: Buat portfolio.json
+        working-directory: site/portfolio-content
+        run: |
+          npm ci
+          npm run json
+
+      - name: Build halaman Quartz
+        working-directory: quartz
+        env:
+          # Isi variable SITE_BASE_URL bila memakai custom domain.
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL || format('{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+        run: |
+          cp ../site/portfolio-content/quartz.config.ts ../site/portfolio-content/quartz.layout.ts .
+          cp ../site/portfolio-content/components/*.tsx quartz/components/
+          npm ci
+          npx quartz build -d ../site/portfolio-content/content
+          cp ../site/portfolio-content/portfolio.json public/static/portfolio.json
+
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: quartz/public
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

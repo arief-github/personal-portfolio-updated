@@ -1,18 +1,17 @@
-import { getPost, getPostMetadata, getPostSlugs } from "@/data/blog";
-import { PROFILE } from "@/data/profile";
+import { getBlogPostsMetadata, getPost, getPostMetadata } from "@/data/blog";
+import { getPortfolio } from "@/data/portfolio";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import MermaidDiagrams from "../components/MermaidDiagrams";
 import SuggestedReads from "../components/SuggestedReads";
 
 export async function generateStaticParams() {
-  // Slugs come from the directory listing: this used to render every post's
-  // markdown (syntax highlighting included) just to read back its slug.
-  const slugs = await getPostSlugs();
-  return slugs.map((slug) => ({ slug }));
+  const posts = await getBlogPostsMetadata();
+  return posts.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -22,8 +21,12 @@ export async function generateMetadata({
     slug: string;
   };
 }): Promise<Metadata | undefined> {
-  // Frontmatter only: metadata never needs the rendered body.
-  const post = await getPostMetadata(params.slug);
+  // Metadata never needs the rendered body.
+  const [post, { profile }] = await Promise.all([
+    getPostMetadata(params.slug),
+    getPortfolio(),
+  ]);
+  if (!post) return undefined;
 
   const {
     title,
@@ -32,8 +35,8 @@ export async function generateMetadata({
     image,
   } = post.metadata;
   const ogImage = image
-    ? `${PROFILE.url}${image}`
-    : `${PROFILE.url}/og?title=${title}`;
+    ? `${profile.url}${image}`
+    : `${profile.url}/og?title=${title}`;
 
   return {
     title,
@@ -43,7 +46,7 @@ export async function generateMetadata({
       description,
       type: "article",
       publishedTime,
-      url: `${PROFILE.url}/blog/${post.slug}`,
+      url: `${profile.url}/blog/${post.slug}`,
       images: [
         {
           url: ogImage,
@@ -66,7 +69,10 @@ export default async function Blog({
     slug: string;
   };
 }) {
-  const post = await getPost(params.slug);
+  const [post, { profile }] = await Promise.all([
+    getPost(params.slug),
+    getPortfolio(),
+  ]);
 
   if (!post) {
     notFound();
@@ -93,12 +99,12 @@ export default async function Blog({
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
             image: post.metadata.image
-              ? `${PROFILE.url}${post.metadata.image}`
-              : `${PROFILE.url}/og?title=${post.metadata.title}`,
-            url: `${PROFILE.url}/blog/${post.slug}`,
+              ? `${profile.url}${post.metadata.image}`
+              : `${profile.url}/og?title=${post.metadata.title}`,
+            url: `${profile.url}/blog/${post.slug}`,
             author: {
               "@type": "Person",
-              name: PROFILE.name,
+              name: profile.name,
             },
           }),
         }}
@@ -117,6 +123,7 @@ export default async function Blog({
         className="prose dark:prose-invert"
         dangerouslySetInnerHTML={{ __html: post.source }}
       ></article>
+      {post.source.includes('<pre class="mermaid">') && <MermaidDiagrams />}
       <SuggestedReads currentSlug={params.slug} />
     </section>
   );

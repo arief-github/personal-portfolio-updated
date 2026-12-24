@@ -4,3 +4,6 @@ node_modules
 next-env.d.ts
 .env*.local
 .vercel
+/portfolio-content/portfolio.json
+portfolio-content/content/.obsidian/workspace*.json
+.DS_Store

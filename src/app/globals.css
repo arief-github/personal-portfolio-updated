@@ -120,6 +120,11 @@
     @apply !px-0 rounded-lg overflow-x-auto py-4
   }
    
+  /* The light syntax theme needs a light background. */
+  :root:not(.dark) .prose pre {
+    @apply bg-muted text-foreground;
+  }
+
   pre [data-line] {
     @apply px-4
   }
@@ -138,12 +143,11 @@
     background-color: var(--shiki-light-bg);
   }
    
-  @media (prefers-color-scheme: dark) {
-    code[data-theme*=" "],
-    code[data-theme*=" "] span {
-      color: var(--shiki-dark);
-      background-color: var(--shiki-dark-bg);
-    }
+  /* The site switches themes with a class, not with the system setting. */
+  .dark code[data-theme*=" "],
+  .dark code[data-theme*=" "] span {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
   }
   
   code[data-line-numbers] {
@@ -178,4 +182,54 @@ code[data-line-numbers-max-digits="2"] > [data-line]::before {
  
 code[data-line-numbers-max-digits="3"] > [data-line]::before {
   width: 3rem;
+}
+
+/* Obsidian callouts in articles that come from the Quartz wiki. */
+.callout {
+  --callout: 217 91% 60%;
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid hsl(var(--callout) / 0.35);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background-color: hsl(var(--callout) / 0.08);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.callout:is([data-callout="tip"], [data-callout="success"]) {
+  --callout: 142 71% 40%;
+}
+
+.callout:is([data-callout="warning"], [data-callout="question"]) {
+  --callout: 32 95% 44%;
+}
+
+.callout:is([data-callout="danger"], [data-callout="failure"], [data-callout="bug"]) {
+  --callout: 0 72% 51%;
+}
+
+.callout:is([data-callout="example"], [data-callout="quote"]) {
+  --callout: 262 60% 55%;
+}
+
+.callout-title {
+  font-weight: 600;
+}
+
+.callout p {
+  margin: 0.25rem 0;
+}
+
+.callout p::before,
+.callout p::after {
+  content: none !important;
+}
+
+pre.mermaid {
+  @apply !bg-transparent text-foreground;
+}
+
+pre.mermaid svg {
+  margin: 0 auto;
 }

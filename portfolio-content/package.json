@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-content",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "json": "node scripts/build-json.mjs portfolio.json"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3"
+  }
+}

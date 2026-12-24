@@ -3,15 +3,15 @@
 import { useState } from "react";
 import BlurFade from "@/components/magicui/blur-fade";
 import { HackathonCard } from "@/components/hackathon-card";
-import { CERTIFICATIONS } from "@/data/certifications";
+import type { Certification } from "@/data/portfolio";
 
 const BLUR_FADE_DELAY = 0.04;
 const PAGE_SIZE = 5;
 
-export function CertificationsSection() {
+export function CertificationsSection({ items }: { items: Certification[] }) {
   const [page, setPage] = useState<number>(1);
 
-  const visibleData = CERTIFICATIONS.slice(0, page * PAGE_SIZE);
+  const visibleData = items.slice(0, page * PAGE_SIZE);
 
   const handleLoadMore = () => {
     setPage((prev) => prev + 1);
@@ -28,11 +28,15 @@ export function CertificationsSection() {
             location={project.location}
             dates={project.dates}
             image={project.image}
-            links={project.links}
+            links={
+              project.certificate
+                ? [{ title: "View Certificate", href: project.certificate }]
+                : []
+            }
           />
         ))}
       </ul>
-      {visibleData.length < CERTIFICATIONS.length && (
+      {visibleData.length < items.length && (
         <div className="text-center mt-4">
           <button
             onClick={handleLoadMore}

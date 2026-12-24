@@ -1,7 +1,22 @@
+// Same default as src/data/portfolio.ts.
+const portfolioContentUrl = new URL(
+  process.env.PORTFOLIO_CONTENT_URL ||
+    "https://arief-github.github.io/personal-portfolio-updated"
+);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   images: {
+    // Images in the Obsidian vault are served by the content site.
+    remotePatterns: [
+      {
+        protocol: portfolioContentUrl.protocol.replace(":", ""),
+        hostname: portfolioContentUrl.hostname,
+        port: portfolioContentUrl.port,
+        pathname: `${portfolioContentUrl.pathname.replace(/\/$/, "")}/assets/**`,
+      },
+    ],
     // Serve modern formats from the existing PNG/JPG sources — the optimizer
     // re-encodes on demand, so no asset conversion is needed in the repo.
     formats: ["image/avif", "image/webp"],

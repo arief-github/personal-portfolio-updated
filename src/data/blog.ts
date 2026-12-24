@@ -1,12 +1,14 @@
 import fs from "fs/promises";
 import matter from "gray-matter";
 import path from "path";
+import { cache } from "react";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { getWikiPost, getWikiPosts } from "./wiki";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -109,39 +111,63 @@ function getSource(slug: string): Promise<ParsedSource> {
   return cached;
 }
 
-/** Frontmatter only — never renders the body. Use this for list and metadata paths. */
-export async function getPostMetadata(slug: string): Promise<PostSummary> {
-  const { metadata } = await getSource(slug);
-  return { metadata, slug };
+async function getLocalPosts(): Promise<PostSummary[]> {
+  const entries = await fs.readdir(CONTENT_DIR);
+  return Promise.all(
+    entries
+      .filter((file) => path.extname(file) === ".mdx")
+      .map(async (file) => {
+        const slug = path.basename(file, ".mdx");
+        return { slug, metadata: (await getSource(slug)).metadata };
+      })
+  );
+}
+
+/**
+ * The wiki is the source of blog posts. A local `.mdx` post is listed only
+ * until a note with the same title is published in the wiki, so posts can move
+ * to the vault one at a time.
+ */
+const loadPosts = cache(async () => {
+  const [wiki, local] = await Promise.all([getWikiPosts(), getLocalPosts()]);
+  const taken = new Set(
+    wiki.flatMap((post) => [post.slug, post.metadata.title.toLowerCase()])
+  );
+  return {
+    wiki,
+    local: local.filter(
+      (post) =>
+        !taken.has(post.slug) && !taken.has(post.metadata.title.toLowerCase())
+    ),
+  };
+});
+
+/** Everything except the rendered body. Use this for list and metadata paths. */
+export async function getBlogPostsMetadata(): Promise<PostSummary[]> {
+  const { wiki, local } = await loadPosts();
+  return [...wiki, ...local].map(({ slug, metadata }) => ({ slug, metadata }));
+}
+
+export async function getPostMetadata(
+  slug: string
+): Promise<PostSummary | undefined> {
+  return (await getBlogPostsMetadata()).find((post) => post.slug === slug);
 }
 
 /** Full post including rendered HTML. Only the article page needs this. */
-export async function getPost(slug: string): Promise<Post> {
-  const { metadata, rawContent } = await getSource(slug);
+export async function getPost(slug: string): Promise<Post | undefined> {
+  const { wiki, local } = await loadPosts();
 
+  const wikiPost = wiki.find((post) => post.slug === slug);
+  if (wikiPost) return getWikiPost(wikiPost, wiki);
+
+  if (!local.some((post) => post.slug === slug)) return undefined;
+
+  const { metadata, rawContent } = await getSource(slug);
   let html = CACHE_ENABLED ? htmlCache.get(slug) : undefined;
   if (!html) {
     html = markdownToHTML(rawContent);
     if (CACHE_ENABLED) htmlCache.set(slug, html);
   }
-
   return { source: await html, metadata, slug };
-}
-
-/** Directory listing only — no file reads, no parsing. */
-export async function getPostSlugs(): Promise<string[]> {
-  const entries = await fs.readdir(CONTENT_DIR);
-  return entries
-    .filter((file) => path.extname(file) === ".mdx")
-    .map((file) => path.basename(file, path.extname(file)));
-}
-
-export async function getBlogPostsMetadata(): Promise<PostSummary[]> {
-  const slugs = await getPostSlugs();
-  return Promise.all(slugs.map(getPostMetadata));
-}
-
-export async function getBlogPosts(): Promise<Post[]> {
-  const slugs = await getPostSlugs();
-  return Promise.all(slugs.map(getPost));
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icons } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,7 +11,6 @@ interface Props {
   location: string;
   image?: string;
   links?: readonly {
-    icon: React.ReactNode;
     title: string;
     href: string;
   }[];
@@ -61,7 +61,7 @@ export const HackathonCard = React.memo(function HackathonCard({
           {links?.map((link, idx) => (
             <Link href={link.href} key={idx}>
               <Badge title={link.title} className="flex gap-2">
-                {link.icon}
+                <Icons.globe className="h-4 w-4" />
                 {link.title}
               </Badge>
             </Link>

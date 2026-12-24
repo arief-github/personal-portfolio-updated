@@ -1,46 +1,30 @@
-<div align="center">
-<img alt="Portfolio" src="https://github.com/dillionverma/portfolio/assets/16860528/57ffca81-3f0a-4425-b31d-094f61725455" width="90%">
-</div>
+# Portfolio
 
-# Portfolio [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdillionverma%2Fportfolio)
+Web portfolio dan blog dengan Next.js 14, shadcn/ui, dan Magic UI. Berawal dari template [dillionverma/portfolio](https://github.com/dillionverma/portfolio).
 
-Built with next.js, [shadcn/ui](https://ui.shadcn.com/), and [magic ui](https://magicui.design/), deployed on Vercel.
+# Sumber konten
 
-# Features
+| Konten | Sumber | Cara mengubah |
+| --- | --- | --- |
+| Portfolio | Vault Obsidian di [`portfolio-content/content`](./portfolio-content) | Edit catatan lalu push ke `main`. GitHub Actions menerbitkan halaman Quartz dan `portfolio.json`. |
+| Blog | Situs Quartz [programming-wiki-site](https://arief-github.github.io/programming-wiki-site/) | Terbitkan catatan di wiki. Tidak ada yang perlu diubah di repo ini. |
+| Artikel lama | `content/*.mdx` | Tersembunyi otomatis setelah catatan berjudul sama terbit di wiki. |
 
-- Setup only takes a few minutes by editing the [single config file](./src/data/resume.tsx)
-- Built using Next.js 14, React, Typescript, Shadcn/UI, TailwindCSS, Framer Motion, Magic UI
-- Includes a blog
-- Responsive for different devices
-- Optimized for Next.js and Vercel
+Web memeriksa konten baru paling sering setiap 10 menit (ISR), jadi hosting harus menjalankan server Next.js, misalnya Vercel. Static export tidak didukung.
 
-# Getting Started Locally
+# Menjalankan di lokal
 
-1. Clone this repository to your local machine:
+```bash
+pnpm install
+pnpm dev
+```
 
-   ```bash
-   git clone https://github.com/dillionverma/portfolio
-   ```
+Variabel opsional:
 
-2. Move to the cloned directory
+- `PORTFOLIO_CONTENT_URL`: alamat situs Quartz portfolio.
+- `WIKI_URL`: alamat situs Quartz untuk blog.
 
-   ```bash
-   cd portfolio
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   pnpm install
-   ```
-
-4. Start the local Server:
-
-   ```bash
-   pnpm dev
-   ```
-
-5. Open the [Config file](./src/data/resume.tsx) and make changes
+`src/data/portfolio.snapshot.json` dipakai hanya bila `portfolio.json` belum pernah terbit. Perbarui dengan `pnpm content:snapshot`.
 
 # License
 

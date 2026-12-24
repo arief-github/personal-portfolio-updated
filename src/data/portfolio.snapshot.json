@@ -1,0 +1,314 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Arief Kurniawan",
+    "initials": "AK",
+    "url": "https://dillion.io",
+    "location": "Bandung, ID",
+    "locationLink": "https://www.google.com/maps/place/sanfrancisco",
+    "description": "Web Developer. I love building things and helping people. Very active on Linkedin.",
+    "summary": "Results-driven Frontend Developer with 3 years of hands-on experience in developing modern web applications using Vue.js and React. Proven ability to work closely with designers, backend developers, and stakeholders to deliver seamless and engaging user interfaces.",
+    "avatar": "/new-me.jpeg",
+    "skills": [
+      "React",
+      "Next.js",
+      "Typescript",
+      "Node.js",
+      "Javascript",
+      "DOM",
+      "Vuejs",
+      "Nuxt.js",
+      "CSS"
+    ],
+    "social": {
+      "github": "https://github.com/arief-github",
+      "linkedin": "https://www.linkedin.com/in/arief-kurniawan-1b79aa234/"
+    }
+  },
+  "work": [
+    {
+      "company": "PT. Astra International Tbk",
+      "role": "Front-End Web Developer",
+      "location": "Onsite - Jakarta ID",
+      "start": "Aug 2025",
+      "end": "Now",
+      "website": "",
+      "logo": "/astra.webp",
+      "description": "Implemented the Bitcoin discreet log contract (DLC) protocol specifications as an open source Typescript SDK. Dockerized all microservices and setup production kubernetes cluster. Architected a data lake using AWS S3 and Athena for historical backtesting of bitcoin trading strategies. Built a mobile app using react native and typescript."
+    },
+    {
+      "company": "PT. NIKENSHA NIAGA INTERNASIONAL",
+      "role": "Front-End Web Developer",
+      "location": "Bandung Regency, ID",
+      "start": "November 2023",
+      "end": "April 2025",
+      "website": "",
+      "logo": "/ptnikensha.jpeg",
+      "description": "Architected and wrote the entire MVP of the GeForce Now Cloud Gaming internal admin and A/B testing dashboard using React, Redux, TypeScript, and Python."
+    },
+    {
+      "company": "YELLOBOX.ID",
+      "role": "Instructor Coding For Kids",
+      "location": "On-Site Bandung ID",
+      "start": "July 2023",
+      "end": "May 2024",
+      "website": "",
+      "logo": "/yellobox.jpeg",
+      "description": "Implemented a custom Kubernetes controller in Go to automate the deployment of MySQL and ProxySQL custom resources in order to enable 2,000+ internal developers to instantly deploy their app databases to production. Wrote several scripts in Go to automate MySQL database failovers while maintaining master-slave replication topologies and keeping Zookeeper nodes consistent with changes."
+    },
+    {
+      "company": "PT. CATUR JAYA SOLUSI BERSAMA (SIKLUS.ID)",
+      "role": "Front-End Web Developer",
+      "location": "Remote Bekasi ID",
+      "start": "Aug 2022",
+      "end": "Aug 2023",
+      "website": "https://siklus.id/",
+      "logo": "/siklusid.jpeg",
+      "description": "Implemented the Bitcoin discreet log contract (DLC) protocol specifications as an open source Typescript SDK. Dockerized all microservices and setup production kubernetes cluster. Architected a data lake using AWS S3 and Athena for historical backtesting of bitcoin trading strategies. Built a mobile app using react native and typescript."
+    }
+  ],
+  "education": [
+    {
+      "school": "SMK IGASAR PINDAD BANDUNG",
+      "degree": "Network Engineer",
+      "start": "2017",
+      "end": "2019",
+      "website": "",
+      "logo": "/igasar.jpeg"
+    },
+    {
+      "school": "STMIK AMIK BANDUNG",
+      "degree": "Bachelor's Degree of Computer Science (BCS) GPA 3.5",
+      "start": "2019",
+      "end": "2023",
+      "website": "",
+      "logo": "/stmik.jpeg"
+    }
+  ],
+  "projects": [
+    {
+      "title": "Astra Daihatsu Web Apps",
+      "dates": "Jan 2026 - Present",
+      "description": "With the release of the [OpenAI GPT Store](https://openai.com/blog/introducing-the-gpt-store), I decided to build a SaaS which allows users to collect email addresses from their GPT users. This is a great way to build an audience and monetize your GPT API usage.",
+      "technologies": [
+        "Next.js",
+        "Typescript",
+        "TailwindCSS"
+      ],
+      "website": "https://www.astra-daihatsu.id/",
+      "source": "",
+      "image": "/showcase/daytona.png",
+      "video": "",
+      "poster": ""
+    },
+    {
+      "title": "MotorkuX ID",
+      "dates": "Jan 2026 - Present",
+      "description": "Designed, developed and sold animated UI components for developers.",
+      "technologies": [
+        "Next.js",
+        "Typescript",
+        "TailwindCSS"
+      ],
+      "website": "https://www.motorkux.id/",
+      "source": "",
+      "image": "/showcase/mango.png",
+      "video": "",
+      "poster": ""
+    },
+    {
+      "title": "llm.report",
+      "dates": "April 2023 - September 2023",
+      "description": "Developed an open-source logging and analytics platform for OpenAI: Log your ChatGPT API requests, analyze costs, and improve your prompts.",
+      "technologies": [
+        "Next.js",
+        "Typescript",
+        "PostgreSQL",
+        "Prisma",
+        "TailwindCSS",
+        "Shadcn UI",
+        "Magic UI",
+        "Stripe",
+        "Cloudflare Workers"
+      ],
+      "website": "https://llm.report",
+      "source": "https://github.com/dillionverma/llm.report",
+      "image": "",
+      "video": "https://cdn.llm.report/openai-demo.mp4",
+      "poster": ""
+    },
+    {
+      "title": "Automatic Chat",
+      "dates": "April 2023 - March 2024",
+      "description": "Developed an AI Customer Support Chatbot which automatically responds to customer support tickets using the latest GPT models.",
+      "technologies": [
+        "Next.js",
+        "Typescript",
+        "PostgreSQL",
+        "Prisma",
+        "TailwindCSS",
+        "Shadcn UI",
+        "Magic UI",
+        "Stripe",
+        "Cloudflare Workers"
+      ],
+      "website": "https://automatic.chat",
+      "source": "",
+      "image": "",
+      "video": "https://pub-83c5db439b40468498f97946200806f7.r2.dev/automatic-chat.mp4",
+      "poster": ""
+    }
+  ],
+  "certifications": [
+    {
+      "title": "Belajar Fundamental Aplikasi Web dengan React",
+      "dates": "Issued Jan 2025 - Expires Jan 2028",
+      "location": "Bandung, Indonesia",
+      "description": "Learning common react hooks and best practices for type-safety using PropTypes Library",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/L4PQE3NY2PO1"
+    },
+    {
+      "title": "Belajar Dasar Pemrograman Javascript",
+      "dates": "Issued Nov 2024 - Expires Nov 2027",
+      "location": "Bandung, Indonesia",
+      "description": "Learning basic programming with Javascript such as variable, functions, array, object.",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/GRX54YDR2P0M"
+    },
+    {
+      "title": "Belajar Dasar Pemrograman Web",
+      "dates": "Issued Nov 2024 - Expires Nov 2027",
+      "location": "Bandung, Indonesia",
+      "description": "Learning basic programming with building HTML & CSS Basics building layout",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/6RPNY7KQ8Z2M"
+    },
+    {
+      "title": "Belajar Membuat Aplikasi Web dengan React",
+      "dates": "Issued Nov 2024 - Expires Nov 2027",
+      "location": "Bandung, Indonesia",
+      "description": "Learning basic usage of react such as what is react framework, usage of class components",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/6RPNY7KQ8Z2M"
+    },
+    {
+      "title": "Belajar Membuat Front-End Web untuk Pemula",
+      "dates": "Issued Nov 2024 - Expires Nov 2027",
+      "location": "Bandung, Indonesia",
+      "description": "Learning Fundamentals Front-End like Web-Components usage for building blocks of component",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/07Z64D07WPQR"
+    },
+    {
+      "title": "Belajar Back-End Untuk Pemula",
+      "dates": "Issued Apr 2022 - Expires Apr 2025",
+      "location": "Bandung, Indonesia",
+      "description": "Learning Fundamentals Back-End Programming with Hapi.js. Building Basic API and test it",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/JMZVGQM6JZN9"
+    },
+    {
+      "title": "Menjadi Front-End Web Developer Expert",
+      "dates": "Issued Apr 2022 - Expires Apr 2025",
+      "location": "Bandung, Indonesia",
+      "description": "Learning Expert Pathway in Front-End Development, such as Building Complex Layout using Grid CSS, Make sure responsiveness of site, also, Do some test page insight to show metrics of Performance and Load site",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/EYX42RW45ZDL"
+    },
+    {
+      "title": "Belajar Fundamental Front-End Web Development",
+      "dates": "Issued Apr 2022 - Expires Apr 2025",
+      "location": "Bandung, Indonesia",
+      "description": "Learning Expert Pathway in Front-End Development, such as Building Complex Layout using Grid CSS, Make sure responsiveness of site, also, Do some test page insight to show metrics of Performance and Load site",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/EYX42RW45ZDL"
+    },
+    {
+      "title": "Cloud Practitioner Essentials (Belajar Dasar AWS Cloud)",
+      "dates": "Issued Mar 2022 - Expires Mar 2025",
+      "location": "Bandung, Indonesia",
+      "description": "Learning Basic usage of AWS and Knowledge their awesome product",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/6RPN8QL95Z2M"
+    },
+    {
+      "title": "Belajar Dasar Git dan Github",
+      "dates": "Issued Feb 2022 - Expires Feb 2025",
+      "location": "Bandung, Indonesia",
+      "description": "Learning Basic usage of Git, basic command and usage for collaboration",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/NVP71DQGWPR0"
+    },
+    {
+      "title": "Kelas Pengembangan Front-End dan Back-End Web - SIB Dicoding",
+      "dates": "",
+      "location": "Bandung, Indonesia",
+      "description": "a 6-month intensive learning program from Dicoding with Indonesia Merdeka Belajar",
+      "image": "/certifications/dicoding_logo.jpeg",
+      "certificate": "https://www.dicoding.com/certificates/NVP71DQGWPR0"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "/masonry/me-1.jpg",
+      "ratio": "3/4",
+      "alt": "me sit once showcase preview"
+    },
+    {
+      "src": "/masonry/me-2.jpg",
+      "ratio": "3/2",
+      "alt": "Mango showcase preview"
+    },
+    {
+      "src": "/masonry/me-3.jpg",
+      "ratio": "3/4",
+      "alt": "Daytona showcase preview"
+    },
+    {
+      "src": "/masonry/me-4.jpg",
+      "ratio": "5/6",
+      "alt": "Daytona showcase preview"
+    },
+    {
+      "src": "/masonry/me-5.jpg",
+      "ratio": "4/5",
+      "alt": "Mango showcase preview"
+    },
+    {
+      "src": "/masonry/me-6.jpg",
+      "ratio": "3/2",
+      "alt": "Daytona showcase preview"
+    },
+    {
+      "src": "/masonry/me-7.jpg",
+      "ratio": "4/5",
+      "alt": "Mango showcase preview"
+    },
+    {
+      "src": "/masonry/me-8.jpg",
+      "ratio": "3/4",
+      "alt": "Mango showcase preview"
+    },
+    {
+      "src": "/masonry/me-9.jpg",
+      "ratio": "4/5",
+      "alt": "Mango showcase preview"
+    },
+    {
+      "src": "/masonry/me-10.jpg",
+      "ratio": "4/5",
+      "alt": "Mango showcase preview"
+    },
+    {
+      "src": "/masonry/me-11.jpg",
+      "ratio": "4/5",
+      "alt": "Mango showcase preview"
+    },
+    {
+      "src": "/masonry/me-12.jpg",
+      "ratio": "3/2",
+      "alt": "Mango showcase preview"
+    }
+  ]
+}

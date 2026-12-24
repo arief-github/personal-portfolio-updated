@@ -3,11 +3,7 @@ import BlurFadeText from "@/components/magicui/blur-fade-text";
 import { ProjectCard } from "@/components/project-card";
 import { ResumeCard } from "@/components/resume-card";
 import { Badge } from "@/components/ui/badge";
-import { PROFILE } from "@/data/profile";
-import { WORK } from "@/data/work";
-import { EDUCATION } from "@/data/education";
-import { PROJECTS } from "@/data/projects";
-import { CERTIFICATIONS } from "@/data/certifications";
+import { getPortfolio } from "@/data/portfolio";
 import { MasonryGallery } from "@/components/masonry-gallery";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -22,7 +18,10 @@ const CertificationsSection = dynamic(() =>
 
 const BLUR_FADE_DELAY = 0.04;
 
-export default function Page() {
+export default async function Page() {
+  const { profile, work, education, projects, certifications, gallery } =
+    await getPortfolio();
+
   return (
     <main className="flex flex-col min-h-[100dvh] space-y-10">
       <section id="hero">
@@ -33,20 +32,20 @@ export default function Page() {
                 delay={BLUR_FADE_DELAY}
                 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none"
                 yOffset={8}
-                text={`Hi, I'm ${PROFILE.name.split(" ")[0]} 👋`}
+                text={`Hi, I'm ${profile.name.split(" ")[0]} 👋`}
               />
               <BlurFadeText
                 className="max-w-[600px] md:text-xl"
                 delay={BLUR_FADE_DELAY}
-                text={PROFILE.description}
+                text={profile.description}
               />
             </div>
             <BlurFade delay={BLUR_FADE_DELAY}>
               {/* The only priority image on the page: it is above the fold and
                   the sole LCP image candidate. */}
               <Image
-                src={PROFILE.avatarUrl}
-                alt={PROFILE.name}
+                src={profile.avatar}
+                alt={profile.name}
                 width={112}
                 height={112}
                 priority
@@ -62,12 +61,12 @@ export default function Page() {
         </BlurFade>
         <BlurFade delay={BLUR_FADE_DELAY * 4}>
           <p className="prose max-w-full text-pretty font-sans text-sm text-muted-foreground dark:prose-invert">
-            {PROFILE.summary}
+            {profile.summary}
           </p>
         </BlurFade>
         <div className="mt-6">
           <BlurFade delay={BLUR_FADE_DELAY * 5}>
-            <MasonryGallery />
+            <MasonryGallery items={gallery} />
           </BlurFade>
         </div>
       </section>
@@ -80,17 +79,16 @@ export default function Page() {
             className="flex min-h-0 flex-col gap-y-3"
             delay={BLUR_FADE_DELAY * 6}
           >
-            {WORK.map((work) => (
+            {work.map((job) => (
               <ResumeCard
-                key={work.company}
-                logoUrl={work.logoUrl}
-                altText={work.company}
-                title={work.company}
-                subtitle={work.title}
-                href={work.href}
-                badges={work.badges}
-                period={`${work.start} - ${work.end ?? "Present"}`}
-                description={work.description}
+                key={`${job.company}-${job.start}`}
+                logoUrl={job.logo}
+                altText={job.company}
+                title={job.company}
+                subtitle={job.role}
+                href={job.website}
+                period={`${job.start} - ${job.end || "Present"}`}
+                description={job.description}
               />
             ))}
           </BlurFade>
@@ -105,15 +103,15 @@ export default function Page() {
             className="flex min-h-0 flex-col gap-y-3"
             delay={BLUR_FADE_DELAY * 8}
           >
-            {EDUCATION.map((education) => (
+            {education.map((item) => (
               <ResumeCard
-                key={education.school}
-                href={education.href}
-                logoUrl={education.logoUrl}
-                altText={education.school}
-                title={education.school}
-                subtitle={education.degree}
-                period={`${education.start} - ${education.end}`}
+                key={`${item.school}-${item.start}`}
+                href={item.website}
+                logoUrl={item.logo}
+                altText={item.school}
+                title={item.school}
+                subtitle={item.degree}
+                period={`${item.start} - ${item.end || "Present"}`}
               />
             ))}
           </BlurFade>
@@ -128,7 +126,7 @@ export default function Page() {
             className="flex flex-wrap gap-1"
             delay={BLUR_FADE_DELAY * 10}
           >
-            {PROFILE.skills.map((skill) => (
+            {profile.skills.map((skill) => (
               <Badge key={skill}>{skill}</Badge>
             ))}
           </BlurFade>
@@ -157,10 +155,10 @@ export default function Page() {
             className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto"
             delay={BLUR_FADE_DELAY * 12}
           >
-            {PROJECTS.map((project) => (
+            {projects.map((project) => (
               <ProjectCard
                 key={project.title}
-                href={project.href}
+                href={project.website}
                 title={project.title}
                 description={project.description}
                 dates={project.dates}
@@ -168,7 +166,10 @@ export default function Page() {
                 image={project.image}
                 video={project.video}
                 poster={project.poster}
-                links={project.links}
+                links={[
+                  { type: "Website", href: project.website, icon: "globe" as const },
+                  { type: "Source", href: project.source, icon: "github" as const },
+                ].filter((link) => link.href)}
               />
             ))}
           </BlurFade>
@@ -187,7 +188,7 @@ export default function Page() {
                 </h2>
                 <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
                   During my time in university, I attended{" "}
-                  {CERTIFICATIONS.length}+ hackathons. People from around
+                  {certifications.length}+ hackathons. People from around
                   the country would come together and build incredible things in
                   2-3 days. It was eye-opening to see the endless possibilities
                   brought to life by a group of motivated and passionate
@@ -196,7 +197,7 @@ export default function Page() {
               </div>
             </div>
           </BlurFade>
-          <CertificationsSection />
+          <CertificationsSection items={certifications} />
         </div>
       </section>
       <section id="contact">
