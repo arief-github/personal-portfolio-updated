@@ -17,10 +17,16 @@ export function ProgressBar() {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const url = new URL(link.href);
       const isAdminPage = url.origin === window.location.origin && url.pathname.startsWith("/admin");
-      if (isAdminPage && url.href !== window.location.href) setLoading(true);
+      // A click on the current page cancels a page that is still loading.
+      if (isAdminPage) setLoading(url.href !== window.location.href);
     }
+    const onBack = () => setLoading(false);
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    window.addEventListener("popstate", onBack);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("popstate", onBack);
+    };
   }, []);
 
   if (!loading) return null;

@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
         code_verifier: verifier,
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     // GitHub answers 200 with an `error` field when the code is not accepted.
     const result: { access_token?: string; expires_in?: number; error?: string } =

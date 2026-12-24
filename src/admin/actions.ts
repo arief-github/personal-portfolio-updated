@@ -99,6 +99,12 @@ async function save(
   } catch (error) {
     if (error instanceof Invalid) return { error: error.message, fields: error.fields };
     console.error(error);
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      return {
+        error:
+          "GitHub tidak menjawab tepat waktu. Mungkin perubahan sudah tersimpan, jadi periksa dulu di tab baru sebelum menyimpan ulang.",
+      };
+    }
     if (!(error instanceof GitHubError)) return { error: "Gagal menyimpan. Coba lagi." };
     switch (error.status) {
       case 401:

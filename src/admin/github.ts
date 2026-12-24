@@ -12,10 +12,32 @@ export class GitHubError extends Error {
   }
 }
 
+/** Without a limit, a page waits for minutes when a connection goes silent. */
+const READ_TIMEOUT_MS = 6000;
+/** Longer, because photos are sent along. */
+const WRITE_TIMEOUT_MS = 20_000;
+
 export async function github<T>(
   token: string,
   path: string,
   init: { method?: string; body?: unknown } = {}
+): Promise<T> {
+  if (init.method) return request(token, path, init, WRITE_TIMEOUT_MS);
+  try {
+    return await request(token, path, init, READ_TIMEOUT_MS);
+  } catch (error) {
+    // Reading again is harmless. A write may have worked, even without an answer.
+    if (error instanceof GitHubError) throw error;
+    console.warn(`GitHub did not answer on ${path}, trying again:`, error);
+    return request(token, path, init, READ_TIMEOUT_MS);
+  }
+}
+
+async function request<T>(
+  token: string,
+  path: string,
+  init: { method?: string; body?: unknown },
+  timeout: number
 ): Promise<T> {
   const response = await fetch(`https://api.github.com${path}`, {
     method: init.method,
@@ -27,6 +49,7 @@ export async function github<T>(
       "X-GitHub-Api-Version": "2022-11-28",
     },
     cache: "no-store",
+    signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok) {
     throw new GitHubError(response.status, path, (await response.text()).slice(0, 300));

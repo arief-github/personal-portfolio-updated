@@ -22,6 +22,12 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
 
   return (
     <CsrfProvider token={csrf}>
+      <noscript>
+        <p className="mb-4 rounded-md border px-3 py-2 text-sm">
+          JavaScript dimatikan di browser ini, jadi halaman admin tidak akan selesai dimuat. Aktifkan
+          JavaScript untuk alamat ini, lalu muat ulang.
+        </p>
+      </noscript>
       <Suspense>
         <ProgressBar />
       </Suspense>
