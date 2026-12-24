@@ -13,7 +13,7 @@ import { NoteForm } from "./note-form";
 type FormProps = Omit<ComponentProps<typeof NoteForm>, "onSave" | "onDelete">;
 
 export function CreateNoteForm({ collection, ...props }: FormProps & { collection: string }) {
-  return <NoteForm {...props} onSave={(form) => createNote(collection, form)} />;
+  return <NoteForm {...props} onSave={(proof, form) => createNote(proof, collection, form)} />;
 }
 
 export function EditNoteForm({
@@ -25,12 +25,12 @@ export function EditNoteForm({
   return (
     <NoteForm
       {...props}
-      onSave={(form) => updateNote(collection, path, sha, form)}
-      onDelete={() => deleteNote(collection, path, sha)}
+      onSave={(proof, form) => updateNote(proof, collection, path, sha, form)}
+      onDelete={(proof) => deleteNote(proof, collection, path, sha)}
     />
   );
 }
 
 export function ProfileForm({ sha, ...props }: FormProps & { sha: string }) {
-  return <NoteForm {...props} onSave={(form) => updateProfile(sha, form)} />;
+  return <NoteForm {...props} onSave={(proof, form) => updateProfile(proof, sha, form)} />;
 }

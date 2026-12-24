@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { logout } from "@/admin/actions";
 import { COLLECTIONS } from "@/admin/collections";
-import { requireSession } from "@/admin/session";
+import { csrfToken, requireSession } from "@/admin/session";
+import { CsrfProvider } from "@/components/admin/csrf";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -13,7 +14,7 @@ const LINKS = [
 ];
 
 export default function PanelLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  requireSession();
+  const csrf = csrfToken(requireSession());
 
   return (
     <>
@@ -24,7 +25,7 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
             Lihat web
           </a>
           <form action={logout}>
-            <Button variant="ghost" size="sm">
+            <Button name="csrf" value={csrf} variant="ghost" size="sm">
               Keluar
             </Button>
           </form>
@@ -43,7 +44,9 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
           ))}
         </nav>
       </header>
-      <main>{children}</main>
+      <main>
+        <CsrfProvider token={csrf}>{children}</CsrfProvider>
+      </main>
     </>
   );
 }

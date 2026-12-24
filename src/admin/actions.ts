@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  CSRF_ERROR_PATH,
   GALLERY_PATH,
   PROFILE_FIELDS,
   PROFILE_PATH,
@@ -11,21 +12,30 @@ import {
   type Collection,
   type Field,
   type Photo,
+  type Proof,
 } from "./collections";
 import { REPO } from "./config";
-import { commit, GitHubError, readTree, type Change, type VaultTree } from "./github";
+import { commit, countRecentCommits, GitHubError, readTree, type Change, type VaultTree } from "./github";
 import { readUpload } from "./images";
 import { noteFileName, replaceGallery, stringifyNote, type Note } from "./notes";
-import { endSession, getSession } from "./session";
+import { checkCsrfToken, csrfToken, endSession, getSession } from "./session";
 import { IMAGE_PATTERN, inCollection, readCollection, readNote, titleOf } from "./vault";
 
 /*
  * Every export here is a public endpoint. Each one goes through `save`, which
- * checks the session before anything else happens.
+ * checks the session, the CSRF token and the honeypot before anything else.
  */
 
 const MAX_TEXT = 500;
 const MAX_BODY = 20_000;
+
+/**
+ * Limit on saves, for a stolen session or a script gone wrong. The commits
+ * themselves are counted: the site runs as many short-lived instances, so a
+ * counter in memory would start again at zero all the time.
+ */
+const MAX_SAVES = 20;
+const SAVE_WINDOW_MINUTES = 10;
 const CHANGED_ELSEWHERE =
   "Catatan ini sudah berubah di tempat lain, misalnya di Obsidian. Salin isian Anda, muat ulang halaman, lalu coba lagi.";
 
@@ -46,6 +56,7 @@ interface Work {
 
 /** Runs one change against the current vault and commits it. The client then opens `next`. */
 async function save(
+  proof: Proof,
   next: string,
   work: (token: string, vault: VaultTree) => Promise<Work>
 ): Promise<ActionResult> {
@@ -54,9 +65,32 @@ async function save(
     return { error: "Sesi Anda habis. Login lagi di tab baru, lalu simpan ulang di sini." };
   }
 
+  const csrf = checkCsrfToken(session, proof?.csrf);
+  if (csrf === "invalid") return { next: CSRF_ERROR_PATH };
+  if (csrf === "expired") {
+    return {
+      error: "Halaman ini sudah lama terbuka, jadi token keamanannya diperbarui. Isian Anda masih ada, tekan tombolnya sekali lagi.",
+      csrf: csrfToken(session),
+    };
+  }
+  if (proof.trap) {
+    return {
+      error: "Isian tersembunyi ikut terisi, biasanya oleh pengisi otomatis browser. Muat ulang halaman, lalu coba lagi.",
+    };
+  }
+
   let saved = false;
   try {
-    const vault = await readTree(session.token);
+    const since = new Date(Date.now() - SAVE_WINDOW_MINUTES * 60_000);
+    const [vault, recentSaves] = await Promise.all([
+      readTree(session.token),
+      countRecentCommits(session.token, since, MAX_SAVES),
+    ]);
+    if (recentSaves >= MAX_SAVES) {
+      throw new Invalid(
+        `Sudah ada ${MAX_SAVES} perubahan dalam ${SAVE_WINDOW_MINUTES} menit terakhir. Tunggu beberapa menit, lalu simpan lagi.`
+      );
+    }
     const { message, changes } = await work(session.token, vault);
     if (changes.length > 0) {
       await commit(session.token, vault, message, changes);
@@ -199,8 +233,8 @@ async function currentNote(token: string, vault: VaultTree, path: string, sha: s
   return note;
 }
 
-export async function createNote(key: string, form: FormData): Promise<ActionResult> {
-  return save(`/admin/${key}`, async (token, vault) => {
+export async function createNote(proof: Proof, key: string, form: FormData): Promise<ActionResult> {
+  return save(proof, `/admin/${key}`, async (token, vault) => {
     const collection = collectionOf(key);
     const { data, body, uploads } = await readForm(form, collection.fields, vault);
 
@@ -234,12 +268,13 @@ export async function createNote(key: string, form: FormData): Promise<ActionRes
 }
 
 export async function updateNote(
+  proof: Proof,
   key: string,
   path: string,
   sha: string,
   form: FormData
 ): Promise<ActionResult> {
-  return save(`/admin/${key}`, async (token, vault) => {
+  return save(proof, `/admin/${key}`, async (token, vault) => {
     const collection = collectionOf(key);
     const note = await collectionNote(token, vault, collection, path, sha);
     const { data, body, uploads } = await readForm(form, collection.fields, vault, note);
@@ -253,8 +288,13 @@ export async function updateNote(
   });
 }
 
-export async function deleteNote(key: string, path: string, sha: string): Promise<ActionResult> {
-  return save(`/admin/${key}`, async (token, vault) => {
+export async function deleteNote(
+  proof: Proof,
+  key: string,
+  path: string,
+  sha: string
+): Promise<ActionResult> {
+  return save(proof, `/admin/${key}`, async (token, vault) => {
     const collection = collectionOf(key);
     const note = await collectionNote(token, vault, collection, path, sha);
     return {
@@ -264,8 +304,12 @@ export async function deleteNote(key: string, path: string, sha: string): Promis
   });
 }
 
-export async function reorderNotes(key: string, paths: string[]): Promise<ActionResult> {
-  return save(`/admin/${key}`, async (token, vault) => {
+export async function reorderNotes(
+  proof: Proof,
+  key: string,
+  paths: string[]
+): Promise<ActionResult> {
+  return save(proof, `/admin/${key}`, async (token, vault) => {
     const collection = collectionOf(key);
     const { notes } = await readCollection(token, vault, collection);
     const byPath = new Map(notes.map((note) => [note.path, note]));
@@ -277,8 +321,8 @@ export async function reorderNotes(key: string, paths: string[]): Promise<Action
   });
 }
 
-export async function updateProfile(sha: string, form: FormData): Promise<ActionResult> {
-  return save("/admin", async (token, vault) => {
+export async function updateProfile(proof: Proof, sha: string, form: FormData): Promise<ActionResult> {
+  return save(proof, "/admin", async (token, vault) => {
     const note = await currentNote(token, vault, PROFILE_PATH, sha);
     const { data, body, uploads } = await readForm(form, PROFILE_FIELDS, vault, note);
     return {
@@ -289,8 +333,12 @@ export async function updateProfile(sha: string, form: FormData): Promise<Action
 }
 
 /** `photos` is JSON. A photo with an empty `src` has its image in `file-<index>`. */
-export async function updateGallery(sha: string, form: FormData): Promise<ActionResult> {
-  return save("/admin", async (token, vault) => {
+export async function updateGallery(
+  proof: Proof,
+  sha: string,
+  form: FormData
+): Promise<ActionResult> {
+  return save(proof, "/admin", async (token, vault) => {
     const note = await currentNote(token, vault, GALLERY_PATH, sha);
     const uploads: Change[] = [];
     const photos: Photo[] = [];
@@ -340,7 +388,10 @@ export async function updateGallery(sha: string, form: FormData): Promise<Action
   });
 }
 
-export async function logout() {
+export async function logout(form: FormData) {
+  const session = getSession();
+  // Otherwise another site could sign the user out. An old token of ours is fine here.
+  if (session && checkCsrfToken(session, form.get("csrf")) === "invalid") redirect(CSRF_ERROR_PATH);
   endSession();
   redirect("/admin/login");
 }

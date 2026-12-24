@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { ActionResult, Field, FormValues } from "@/admin/collections";
+import type { ActionResult, Field, FormValues, Proof } from "@/admin/collections";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CsrfButton } from "./csrf";
+import { Honeypot } from "./honeypot";
 import { ImageField } from "./image-field";
 import { errorClass, hintClass, inputClass } from "./styles";
 import { useSave } from "./use-save";
@@ -17,8 +19,8 @@ interface Props {
   /** Left out for notes that are always published. */
   published?: boolean;
   backHref: string;
-  onSave: (form: FormData) => Promise<ActionResult>;
-  onDelete?: () => Promise<ActionResult>;
+  onSave: (proof: Proof, form: FormData) => Promise<ActionResult>;
+  onDelete?: (proof: Proof) => Promise<ActionResult>;
 }
 
 /** Form for one note. Pages render the wrappers in `forms.tsx`, which know the action. */
@@ -36,7 +38,7 @@ export function NoteForm({
   const form = useRef<HTMLFormElement>(null);
   const files = useRef(new Map<string, File>());
   const [confirming, setConfirming] = useState(false);
-  const { save, pending, problem } = useSave();
+  const { save, pending, problem, trap } = useSave();
   const errors = problem?.fields ?? {};
 
   useEffect(() => {
@@ -47,7 +49,9 @@ export function NoteForm({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     files.current.forEach((file, name) => data.set(`${name}__file`, file));
-    save(() => onSave(data), Array.from(files.current.values()));
+    // Also set when the form is sent with the Enter key.
+    const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    save(button, (proof) => onSave(proof, data), Array.from(files.current.values()));
   }
 
   function describe(name: string, hint?: string) {
@@ -79,6 +83,7 @@ export function NoteForm({
 
   return (
     <form ref={form} onSubmit={submit} noValidate className="space-y-5">
+      <Honeypot ref={trap} />
       {fields.map((field) =>
         field.type === "image" ? (
           <ImageField
@@ -141,9 +146,9 @@ export function NoteForm({
       )}
 
       <div className="flex flex-wrap items-center gap-2 border-t pt-5">
-        <Button type="submit" disabled={pending}>
+        <CsrfButton type="submit" disabled={pending}>
           {pending ? "Memproses..." : "Simpan"}
-        </Button>
+        </CsrfButton>
         <Link href={backHref} className={buttonVariants({ variant: "ghost" })}>
           Batal
         </Link>
@@ -154,14 +159,14 @@ export function NoteForm({
                 <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
                   Jangan hapus
                 </Button>
-                <Button
+                <CsrfButton
                   type="button"
                   disabled={pending}
                   className="bg-red-700 text-white hover:bg-red-800"
-                  onClick={() => save(onDelete)}
+                  onClick={(event) => save(event.currentTarget, onDelete)}
                 >
                   Ya, hapus
-                </Button>
+                </CsrfButton>
               </>
             ) : (
               <Button type="button" variant="outline" onClick={() => setConfirming(true)}>

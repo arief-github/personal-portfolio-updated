@@ -7,6 +7,20 @@ const portfolioContentUrl = new URL(
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [
+      {
+        // No other site may show the admin pages in a frame and trick the user
+        // into clicking there.
+        source: "/admin/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
+  },
   experimental: {
     // Photos sent from the admin forms. The client shrinks them first, and
     // Vercel refuses larger requests anyway.
