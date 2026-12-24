@@ -32,12 +32,9 @@ export async function generateMetadata({
     title,
     publishedAt: publishedTime,
     summary: description,
-    image,
   } = post.metadata;
-  const ogImage = image
-    ? `${profile.url}${image}`
-    : `${profile.url}/og?title=${title}`;
 
+  // The preview picture comes from opengraph-image.tsx next to this file.
   return {
     title,
     description,
@@ -47,17 +44,11 @@ export async function generateMetadata({
       type: "article",
       publishedTime,
       url: `${profile.url}/blog/${post.slug}`,
-      images: [
-        {
-          url: ogImage,
-        },
-      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
     },
   };
 }
@@ -98,9 +89,7 @@ export default async function Blog({
             datePublished: post.metadata.publishedAt,
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
-            image: post.metadata.image
-              ? `${profile.url}${post.metadata.image}`
-              : `${profile.url}/og?title=${post.metadata.title}`,
+            image: `${profile.url}/blog/${post.slug}/opengraph-image`,
             url: `${profile.url}/blog/${post.slug}`,
             author: {
               "@type": "Person",
