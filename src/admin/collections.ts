@@ -145,6 +145,13 @@ export interface Photo {
   alt: string;
 }
 
+/** Sent along with every save. */
+export interface Proof {
+  csrf: string;
+  /** Value of the honeypot field, which people never see and only bots fill in. */
+  trap: string;
+}
+
 /** `next` is the page to open after saving. */
 export type ActionResult =
   | { next: string; error?: undefined }

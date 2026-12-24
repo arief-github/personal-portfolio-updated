@@ -29,6 +29,19 @@ Setup sekali saja:
 
 Jangan pernah menulis client secret di repo ini. Bila bocor, buat yang baru di GitHub, hapus yang lama, dan ganti isinya di Vercel. Semua sesi admin langsung berakhir. Bila domain berganti, ubah juga Callback URL aplikasi.
 
+## Keamanan
+
+- **CSRF:** setiap aksi memeriksa token yang hanya bisa dibaca halaman admin. Halaman admin juga tidak bisa ditampilkan di dalam frame situs lain.
+- **Honeypot:** formulir punya isian tersembunyi. Bila terisi, simpan ditolak.
+- **Batas simpan:** 20 commit ke vault per 10 menit (`src/admin/actions.ts`). Yang dihitung adalah commit di GitHub, termasuk push dari Obsidian.
+- **Batas kunjungan per IP:** diatur di Vercel supaya permintaan berlebih berhenti sebelum sampai ke aplikasi. Paket Hobby mendapat [satu aturan gratis](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
+
+Aturan di Vercel dibuat sekali saja, di Firewall → Configure → New Rule:
+
+1. **If:** Request Path, Starts with, `/admin`. Tambahkan dengan **OR**: Request Path, Equals, `/api/revalidate`.
+2. **Then:** Rate Limit, Fixed Window, 60 detik, 60 permintaan, dengan kunci IP, lalu Too Many Requests (429).
+3. Pilih Save Rule, Review Changes, lalu Publish.
+
 # Menjalankan di lokal
 
 ```bash

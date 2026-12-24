@@ -54,7 +54,13 @@ export function NoteList({ collection, items }: { collection: string; items: Ite
         <div className="flex gap-2">
           <Button
             disabled={pending}
-            onClick={() => save(() => reorderNotes(collection, order.map(({ path }) => path)))}
+            onClick={() => save((proof) =>
+                reorderNotes(
+                  proof,
+                  collection,
+                  order.map(({ path }) => path)
+                )
+              )}
           >
             {pending ? "Menyimpan..." : "Simpan urutan"}
           </Button>

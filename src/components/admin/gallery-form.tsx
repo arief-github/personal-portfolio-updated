@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { updateGallery } from "@/admin/actions";
 import type { Photo } from "@/admin/collections";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Honeypot } from "./honeypot";
 import { move, MoveButtons } from "./move-buttons";
 import { shrinkImage } from "./shrink-image";
 import { errorClass, inputClass } from "./styles";
@@ -40,7 +41,7 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
     photos.map((photo, index) => ({ ...photo, id: String(index) }))
   );
   const [unreadable, setUnreadable] = useState<string[]>([]);
-  const { save, pending, problem } = useSave();
+  const { save, pending, problem, trap } = useSave();
   // Errors arrive by position, so they go away once the rows change.
   const [checkedRows, setCheckedRows] = useState<Row[]>();
   const errors = checkedRows === rows ? problem?.fields : undefined;
@@ -79,13 +80,14 @@ export function GalleryForm({ sha, photos, imageBaseUrl }: Props) {
       if (row.file) form.set(`file-${index}`, row.file);
     });
     save(
-      () => updateGallery(sha, form),
+      (proof) => updateGallery(proof, sha, form),
       rows.flatMap(({ file }) => file ?? [])
     );
   }
 
   return (
     <div className="space-y-4">
+      <Honeypot ref={trap} />
       <input
         ref={input}
         type="file"

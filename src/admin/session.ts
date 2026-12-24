@@ -1,5 +1,12 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHmac,
+  hkdfSync,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_USER_ID } from "./config";
@@ -30,10 +37,11 @@ export function githubApp() {
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
-function encryptionKey() {
+/** A separate key for each purpose, so that one use reveals nothing about another. */
+function deriveKey(purpose: "admin-session" | "admin-csrf") {
   const app = githubApp();
   if (!app) return null;
-  return Buffer.from(hkdfSync("sha256", app.clientSecret, "", "admin-session", 32));
+  return Buffer.from(hkdfSync("sha256", app.clientSecret, "", purpose, 32));
 }
 
 function encrypt(session: Session, key: Buffer) {
@@ -59,7 +67,7 @@ function decrypt(value: string, key: Buffer): Session | null {
 }
 
 export function startSession(token: string, lifetimeSeconds = DEFAULT_LIFETIME_SECONDS) {
-  const key = encryptionKey();
+  const key = deriveKey("admin-session");
   if (!key) throw new Error("GitHub App is not configured");
   const session: Session = {
     userId: ADMIN_USER_ID,
@@ -78,7 +86,7 @@ export function endSession() {
 
 export function getSession(): Session | null {
   const value = cookies().get(SESSION_COOKIE)?.value;
-  const key = encryptionKey();
+  const key = deriveKey("admin-session");
   if (!value || !key) return null;
   const session = decrypt(value, key);
   if (!session || session.userId !== ADMIN_USER_ID || session.expiresAt <= Date.now()) {
@@ -94,4 +102,29 @@ export function getSession(): Session | null {
  */
 export function requireSession(): Session {
   return getSession() ?? redirect("/admin/login");
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Proof that a request comes from a page of ours: other sites can make the
+ * browser send the cookie, but cannot read this token. It belongs to the user
+ * and the day, not to one login, so a form that is still open keeps working
+ * after signing in again in another tab.
+ */
+export function csrfToken(session: Session, day = Math.floor(Date.now() / DAY_MS)): string {
+  const key = deriveKey("admin-csrf");
+  if (!key) throw new Error("GitHub App is not configured");
+  return createHmac("sha256", key).update(`${session.userId}:${day}`).digest("base64url");
+}
+
+/** Accepts the tokens of today and yesterday (UTC). */
+export function isCsrfToken(session: Session, token: unknown): boolean {
+  if (typeof token !== "string") return false;
+  const given = Buffer.from(token);
+  const today = Math.floor(Date.now() / DAY_MS);
+  return [today, today - 1].some((day) => {
+    const expected = Buffer.from(csrfToken(session, day));
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
 }

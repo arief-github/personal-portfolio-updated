@@ -123,6 +123,18 @@ export async function commit(
   });
 }
 
+/** How many commits changed the vault since the given time, up to `max`. */
+export async function countRecentCommits(token: string, since: Date, max: number) {
+  const query = new URLSearchParams({
+    sha: BRANCH,
+    path: VAULT,
+    since: since.toISOString(),
+    per_page: String(max),
+  });
+  const commits = await github<unknown[]>(token, `/repos/${REPO}/commits?${query}`);
+  return commits.length;
+}
+
 export interface PublishRun {
   status: string;
   conclusion: string | null;
