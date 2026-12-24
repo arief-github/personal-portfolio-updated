@@ -2,7 +2,7 @@
 type: "profile"
 title: "Arief Kurniawan"
 initials: "AK"
-url: "https://dillion.io"
+url: "https://personal-portfolio-updated-five.vercel.app"
 location: "Bandung, ID"
 locationLink: "https://www.google.com/maps/place/sanfrancisco"
 description: "Web Developer. I love building things and helping people. Very active on Linkedin."
